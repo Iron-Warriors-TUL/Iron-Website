@@ -1,29 +1,9 @@
-import { type NextRequest, NextResponse } from 'next/server'
-import { get } from '@vercel/blob'
+import type { NextRequest } from 'next/server'
+import { serveBlobImage } from '@/lib/media-response'
 
 // Serves CMS images (public site content) uploaded to the private Blob store.
+// Adres z zapytaniem (?pathname=cms/...) jest zapisany w treści CMS. Strona używa
+// równoważnego adresu /api/media/cms/..., który może przejść przez optymalizator next/image.
 export async function GET(request: NextRequest) {
-  const pathname = request.nextUrl.searchParams.get('pathname')
-  if (!pathname || !/^cms\/[a-f0-9-]{36}\.(jpg|png|webp|avif)$/.test(pathname)) {
-    return new NextResponse('Not found', { status: 404 })
-  }
-
-  try {
-    const result = await get(pathname, {
-      access: 'private',
-      ifNoneMatch: request.headers.get('if-none-match') ?? undefined,
-    })
-    if (!result) return new NextResponse('Not found', { status: 404 })
-
-    const headers = {
-      ETag: result.blob.etag,
-      'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
-      'X-Content-Type-Options': 'nosniff',
-    }
-    if (result.statusCode === 304) return new NextResponse(null, { status: 304, headers })
-    return new NextResponse(result.stream, { headers: { ...headers, 'Content-Type': result.blob.contentType } })
-  } catch (e) {
-    console.error('[media] error', e)
-    return new NextResponse('Not found', { status: 404 })
-  }
+  return serveBlobImage(request.nextUrl.searchParams.get('pathname'), request.headers.get('if-none-match'))
 }

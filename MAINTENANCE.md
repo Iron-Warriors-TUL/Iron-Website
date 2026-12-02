@@ -57,6 +57,24 @@ Caddy robi to domyślnie. W nginx ustaw `proxy_set_header X-Forwarded-For $remot
 albo zostaw `$proxy_add_x_forwarded_for` i dodaj do `.env` `TRUSTED_PROXIES=<adres proxy>`.
 Port 3000 nie może być otwarty na zewnątrz (firewall/`ufw`), bo wtedy nagłówek da się podrobić.
 
+Wydajność: `encode zstd gzip` kompresuje HTML, CSS i JS. Nagłówki cache ustawia sama aplikacja
+(`/_next/static` na rok, `/images` na tydzień, zdjęcia z panelu na rok, bo mają unikalne nazwy),
+proxy tylko je przekazuje. Przy nginx włącz `gzip on;` (lub moduł brotli) i warto dodać cache
+dla plików statycznych, żeby nie przechodziły przez Node:
+
+```nginx
+proxy_cache_path /var/cache/nginx/iw levels=1:2 keys_zone=iw:10m max_size=1g inactive=30d;
+
+location ~ ^/(_next/static|_next/image|images)/ {
+    proxy_cache iw;
+    proxy_cache_valid 200 30d;
+    proxy_pass http://127.0.0.1:3000;
+}
+```
+
+Wolumen `iw-app-cache` (docker-compose.yml) przechowuje zoptymalizowane obrazy i cache danych
+między restartami. Można go bezpiecznie wyczyścić (`docker volume rm`), odbuduje się sam.
+
 Jeśli proxy uczelni jest na innej maszynie, zmień w `docker-compose.yml` `127.0.0.1:3000` na adres
 wewnętrzny i ustaw `TRUSTED_PROXIES` na adres tego proxy.
 

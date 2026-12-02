@@ -78,6 +78,14 @@ BETTER_AUTH_URL=http://localhost:3000
 
 `BLOB_READ_WRITE_TOKEN` pozostaw pusty — bez niego uploady z panelu zapisują się lokalnie w `public/uploads/` i projekt działa w pełni.
 
+**Postery filmów (opcjonalnie).** Dla każdego filmu YouTube w tle (hero, sekcja „Dołącz”, bloki z filmem) serwer sam wycina pierwszą klatkę (od sekundy startu) i pokazuje ją, zanim film ruszy. Wymaga to `yt-dlp` i `ffmpeg` — w obrazie Dockera są już zainstalowane. Lokalnie na Windows:
+
+```powershell
+winget install yt-dlp.yt-dlp Gyan.FFmpeg
+```
+
+Jeśli po instalacji nie są w `PATH` procesu Node, wpisz pełne ścieżki do `.env.local` jako `YTDLP_PATH` i `FFMPEG_PATH`. Bez tych narzędzi wyświetlany jest „Obraz zastępczy” z panelu. Klatki trafiają do `.next/cache/video-posters/`; pierwsze wyświetlenie strony z nowym filmem zleca ich wygenerowanie (kilka sekund), kolejne już je pokazują.
+
 > `.env.local` jest w `.gitignore` i **nie może trafić do repozytorium**. W repo znajduje się tylko `.env.example`.
 
 ---
@@ -232,7 +240,7 @@ corepack pnpm build     # 23 strony, WYMAGA bazy
 | `Failed to get session`, `FAILED_TO_GET_SESSION` | Brak lub zły `BETTER_AUTH_SECRET` | Ustaw długi losowy sekret w `.env.local` i zrestartuj serwer |
 | `Ustaw DATABASE_URL w .env.local` | Brak pliku env | Skopiuj `.env.example` → `.env.local` |
 | `password authentication failed for user "iw_user"` | Istniejący wolumen bazy ma inne hasło niż `POSTGRES_PASSWORD` w `.env` (hasło z env działa tylko przy pierwszej inicjalizacji) | Zaloguj się do bazy lokalnie i ustaw hasło z `.env` przez `\password iw_user`, albo usuń wolumen bazy (uwaga: kasuje dane) i uruchom ponownie |
-| Zmiany w CMS nie widać na stronie | Cache strony | Zapis formularza woła `revalidatePath`; odśwież stronę |
+| Zmiany w CMS nie widać na stronie | Cache danych | Zapis formularza unieważnia cache (`invalidateCmsCache`); zmiany wprowadzone poza panelem (SQL, seed) pojawią się najpóźniej po 5 minutach albo po restarcie z wyczyszczonym `.next/cache` |
 
 ---
 

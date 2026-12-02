@@ -8,11 +8,22 @@ const nextConfig = {
     },
   },
   images: {
-    formats: ['image/avif', 'image/webp'],
+    // Tylko WebP: kodowanie AVIF jest wielokrotnie wolniejsze, a każdy nowy rozmiar obrazu
+    // jest generowany przy pierwszym żądaniu. Na serwerze z jednym rdzeniem (limit w
+    // docker-compose.yml) AVIF wyraźnie wydłużał pierwsze wyświetlenia stron.
+    formats: ['image/webp'],
+    // Bez 3840 px: oryginały mają maks. 2560 px, a każdy dodatkowy rozmiar to kolejne
+    // warianty do wygenerowania i przechowania w cache.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2560],
+    // Zoptymalizowane obrazy trzymamy w cache 30 dni (domyślnie 4 h). Nazwy plików z CMS
+    // są unikalne, a zmiana pliku w public/images i tak wymaga nowego wdrożenia.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     // Brak zdalnych wzorców: obrazy CMS są serwowane z tej samej domeny
     // (/images, /api/media, /api/uploads). Zapobiega to użyciu optymalizatora
     // Next.js jako otwartego proxy/SSRF do dowolnych hostów.
     remotePatterns: [],
+    // Wszystkie lokalne ścieżki, ale bez query stringa (ochrona przed enumeracją wariantów).
+    localPatterns: [{ pathname: '/**', search: '' }],
   },
   async rewrites() {
     // Maski adresów zgodne z docelowym serwisem WordPress.
@@ -39,6 +50,17 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
+      },
+      {
+        // Pliki z public/images. Next.js domyślnie wysyła dla nich max-age=0, przez co
+        // przeglądarka sprawdza je przy każdej wizycie. Zoptymalizowane wersje
+        // (/_next/image) mają własny cache (images.minimumCacheTTL).
+        source: '/images/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
+      {
+        source: '/flags/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
         source: '/iw-panel-7k2q/:path*',

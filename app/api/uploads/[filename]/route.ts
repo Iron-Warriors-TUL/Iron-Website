@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { type NextRequest, NextResponse } from 'next/server'
+import { IMMUTABLE_CACHE } from '@/lib/media-response'
 
 const contentTypes: Record<string, string> = {
   jpg: 'image/jpeg',
@@ -28,7 +29,7 @@ export async function GET(
     return new NextResponse(new Uint8Array(bytes), {
       headers: {
         'Content-Type': contentTypes[match[1]],
-        'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+        'Cache-Control': IMMUTABLE_CACHE,
         'X-Content-Type-Options': 'nosniff',
       },
     })

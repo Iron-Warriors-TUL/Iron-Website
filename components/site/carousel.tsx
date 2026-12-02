@@ -37,7 +37,16 @@ export function Carousel({
 }: CarouselProps) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  // Slajdy, których obraz jest już w DOM. Na start tylko bieżący i sąsiedzi: w trybie
+  // fade wszystkie slajdy leżą w widoku, więc lazy-loading nie wstrzymałby pobierania
+  // całej galerii naraz. Raz wczytany slajd zostaje, żeby nie migał przy powrocie.
+  const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set([0, 1, images.length - 1]))
   const count = images.length
+
+  if (count > 0) {
+    const near = [index, (index + 1) % count, (index - 1 + count) % count]
+    if (!near.every((i) => mounted.has(i))) setMounted(new Set([...mounted, ...near]))
+  }
 
   const goTo = useCallback(
     (next: number) => {
@@ -89,12 +98,14 @@ export function Carousel({
               }
               aria-hidden={!active}
             >
-              <FillImage
-                src={src}
-                alt={active ? `${alt} – zdjęcie ${slideIndex + 1} z ${count}` : ''}
-                sizes={sizes}
-                priority={priority && slideIndex === 0}
-              />
+              {mounted.has(slideIndex) && (
+                <FillImage
+                  src={src}
+                  alt={active ? `${alt} – zdjęcie ${slideIndex + 1} z ${count}` : ''}
+                  sizes={sizes}
+                  priority={priority && slideIndex === 0}
+                />
+              )}
             </div>
           )
         })}

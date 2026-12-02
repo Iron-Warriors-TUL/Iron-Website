@@ -4,6 +4,7 @@ import { parseInlineContent } from '@/lib/inline-content'
 import { AnimatedNumber } from './animated-number'
 import { Carousel, type CarouselProps } from './carousel'
 import { FillImage } from './smart-image'
+import { getVideoPoster } from '@/lib/video-poster'
 import { YouTubeBackdrop } from './youtube-video'
 import { getContent } from '@/lib/content'
 
@@ -52,6 +53,7 @@ export async function JoinCta() {
         start={Number(cta.start) || 0}
         end={Number(cta.end) || 0}
         poster={text('poster')}
+        frame={getVideoPoster(text('videoId'), Number(cta.start) || 0)}
       />
       <div className="absolute inset-0 -z-0 bg-[#1e1a20]/75" />
       <div className="relative z-10 flex w-full flex-col items-center px-4 text-center">

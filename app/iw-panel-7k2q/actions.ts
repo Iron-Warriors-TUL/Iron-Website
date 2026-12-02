@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
+import { invalidateCmsCache } from '@/lib/cms-cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import type { PoolClient } from 'pg'
@@ -44,6 +45,7 @@ import {
 export type { FormState }
 
 function refresh() {
+  invalidateCmsCache()
   revalidatePath('/', 'layout')
 }
 

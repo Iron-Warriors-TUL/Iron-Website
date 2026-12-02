@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { invalidateCmsCache } from '@/lib/cms-cache'
 import { redirect } from 'next/navigation'
 import { and, eq, isNull } from 'drizzle-orm'
 import { db } from '@/lib/db'
@@ -65,6 +66,7 @@ export async function addPartner(_: Result, fd: FormData): Promise<Result> {
     if (!items.some((row) => row[0] === id)) await saveEntry('partner-groups', groupKey, { ...group, items: [...items, [id]] })
   }
 
+  invalidateCmsCache()
   revalidatePath('/', 'layout')
   const year = groupKey.split('::')[0]
   return { ok: true, message: groupKey ? `Dodano „${name}” do partnerów ${year}.` : `Dodano „${name}” do katalogu partnerów.` }
@@ -133,6 +135,7 @@ export async function createSeason(_: Result, fd: FormData): Promise<Result> {
     done.push(`Zespół ${seasonLabel(teamSeason)}`)
   }
 
+  invalidateCmsCache()
   revalidatePath('/', 'layout')
   redirect(`${ADMIN_PATH}/partnerzy?sezon=${encodeURIComponent(done.join(', '))}`)
 }

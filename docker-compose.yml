@@ -49,10 +49,12 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - iw-app-uploads:/app/public/uploads
+      # Trwały cache Next.js: zoptymalizowane obrazy (/_next/image) i dane z bazy.
+      # Na tmpfs znikał przy każdym restarcie, więc każdy obraz był generowany od nowa.
+      - iw-app-cache:/app/.next/cache
     read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
-      - /app/.next/cache:size=256m,mode=1777
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -66,3 +68,4 @@ services:
 volumes:
   iw-postgres-data:
   iw-app-uploads:
+  iw-app-cache:

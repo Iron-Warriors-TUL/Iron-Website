@@ -6,7 +6,8 @@ import { SplashScreen } from '@/components/site/splash-screen'
 import { headers } from 'next/headers'
 
 // Nonce CSP jest generowany per żądanie, więc strony są renderowane dynamicznie.
-// Treść odświeża revalidatePath() w akcjach panelu CMS.
+// Dane z bazy są w cache danych Next.js (lib/cms-cache.ts); akcje panelu CMS unieważniają
+// go po każdym zapisie, więc zmiany są widoczne od razu.
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get('x-nonce') ?? undefined

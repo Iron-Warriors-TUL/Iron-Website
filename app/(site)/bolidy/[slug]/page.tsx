@@ -58,7 +58,7 @@ export default async function VehiclePage({ params }: Props) {
       {v.imageUrl && heroAspect && !hasH1 && <h1 className="sr-only">{v.name}</h1>}
 
       <section className="bg-[#ffffffeb] pb-16">
-        <BlockRenderer blocks={blocks} />
+        <BlockRenderer blocks={blocks} priority={!(v.imageUrl && heroAspect)} />
       </section>
 
       <JoinCta />

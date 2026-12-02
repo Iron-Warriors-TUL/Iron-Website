@@ -18,6 +18,12 @@ ENV NODE_ENV=production \
 RUN pnpm build
 
 FROM base AS runner
+# Postery filmów w tle (lib/video-poster.ts): ffmpeg wycina pierwszą klatkę, yt-dlp podaje
+# adres strumienia YouTube. yt-dlp pobieramy w najnowszej wersji przy każdym budowaniu
+# obrazu, bo YouTube często zmienia API – po problemach z posterami wystarczy przebudować obraz.
+RUN apk add --no-cache ffmpeg \
+    && wget -q -O /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_musllinux \
+    && chmod +x /usr/local/bin/yt-dlp
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
@@ -32,7 +38,8 @@ COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/next.config.mjs ./next.config.mjs
 COPY --from=builder --chown=node:node /app/scripts ./scripts
 COPY --from=builder --chown=node:node /app/db ./db
-RUN mkdir -p public/uploads && chown -R node:node public/uploads
+# .next/cache: punkt montowania wolumenu z cache obrazów i danych (docker-compose.yml).
+RUN mkdir -p public/uploads .next/cache && chown -R node:node public/uploads .next/cache
 
 USER node
 EXPOSE 3000

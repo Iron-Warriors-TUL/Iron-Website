@@ -142,7 +142,7 @@ corepack pnpm test
 corepack pnpm build
 ```
 
-> **`build` wymaga działającej bazy**, ponieważ strony publiczne są prerenderowane i odświeżane przez `revalidatePath()` po zmianach w CMS.
+> Strony publiczne są renderowane dynamicznie (nonce CSP), ale dane z bazy trafiają do cache danych Next.js (`lib/cms-cache.ts`). Panel CMS unieważnia ten cache po każdym zapisie, a dodatkowo odświeża się on sam co 5 minut.
 
 ---
 

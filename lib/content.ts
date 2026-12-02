@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { and, asc, eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { siteContent } from '@/lib/db/schema'
+import { cmsCache } from '@/lib/cms-cache'
 import { defaultContent, defaultKeys, type Data } from '@/lib/content-registry'
 import { parseBlocks } from '@/lib/blocks'
 import {
@@ -68,24 +69,34 @@ export async function applyPageBlocks(area: string, entryKey: string, data: Data
   }
 }
 
-/** Zwraca dane wpisu. Brakujące pola uzupełniają wartości domyślne z rejestru. */
-export const getContent = cache(async (area: string, entryKey = 'main'): Promise<Data> => {
+/** Zapisane dane wpisu (bez wartości domyślnych) – z cache danych, odświeżanego przez panel. */
+const readStoredContent = cmsCache('site-content', async (area: string, entryKey: string): Promise<Data | null> => {
   const [row] = await db
     .select({ data: siteContent.data })
     .from(siteContent)
     .where(and(eq(siteContent.area, area), eq(siteContent.entryKey, entryKey)))
     .limit(1)
-  return applyPageBlocks(area, entryKey, { ...defaultContent(area, entryKey), ...(row?.data ?? {}) })
+  return row?.data ?? null
+})
+
+/** Zwraca dane wpisu. Brakujące pola uzupełniają wartości domyślne z rejestru. */
+export const getContent = cache(async (area: string, entryKey = 'main'): Promise<Data> => {
+  const stored = await readStoredContent(area, entryKey)
+  return applyPageBlocks(area, entryKey, { ...defaultContent(area, entryKey), ...(stored ?? {}) })
 })
 
 /** Klucze wszystkich wpisów w obszarze — domyślne oraz dodane w CMS. */
-export const getEntryKeys = cache(async (area: string): Promise<string[]> => {
+const readEntryKeys = cmsCache('site-content-keys', async (area: string): Promise<string[]> => {
   const rows = await db
     .select({ entryKey: siteContent.entryKey })
     .from(siteContent)
     .where(eq(siteContent.area, area))
     .orderBy(asc(siteContent.entryKey))
-  return [...new Set([...defaultKeys(area), ...rows.map((r) => r.entryKey)])]
+  return rows.map((r) => r.entryKey)
+})
+
+export const getEntryKeys = cache(async (area: string): Promise<string[]> => {
+  return [...new Set([...defaultKeys(area), ...(await readEntryKeys(area))])]
 })
 
 export type PersonCard = { name: string; photo: string; portrait: boolean }
@@ -145,7 +156,7 @@ export async function getStoredContent(area: string, entryKey: string): Promise<
 
 /** Podstrona istnieje tylko wtedy, gdy ma zapisane dane i nie jest ukryta. */
 export async function getCustomPage(slug: string): Promise<Data | null> {
-  const stored = await getStoredContent('pages', slug)
+  const stored = (await readStoredContent('pages', slug)) ?? {}
   if (Object.keys(stored).length === 0) return null
   const page = await applyPageBlocks('pages', slug, { ...defaultContent('pages', slug), ...stored })
   return page.published === false ? null : page

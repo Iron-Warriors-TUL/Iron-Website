@@ -59,7 +59,7 @@ export default async function ProjectCategoryPage({ params }: Props) {
               return (
                 <div key={project.id}>
                   {index > 0 && <div className="my-[15px] h-[1.5px] w-full bg-[#999999]" />}
-                  <BlockRenderer blocks={blocks} />
+                  <BlockRenderer blocks={blocks} priority={false} />
                 </div>
               )
             })}

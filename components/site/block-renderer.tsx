@@ -11,6 +11,7 @@ import { CountryFlag } from './country-flag'
 import { FixedImage, FillImage } from './smart-image'
 import { MapEmbed } from './map-embed'
 import { PostCard } from './post-card'
+import { getVideoPoster } from '@/lib/video-poster'
 import { YouTubeBackdrop, YouTubeEmbed } from './youtube-video'
 
 const ASPECT: Record<string, string> = {
@@ -169,7 +170,7 @@ function PlainPartnerLogo({ partner }: { partner: Partner }) {
   )
 }
 
-function HeroBlock({ block }: { block: Block }) {
+function HeroBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const title = blockStr(block, 'title')
   const subtitle = blockStr(block, 'subtitle')
   const image = blockStr(block, 'image')
@@ -184,9 +185,16 @@ function HeroBlock({ block }: { block: Block }) {
   return (
     <section className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-header">
       {videoId ? (
-        <YouTubeBackdrop videoId={videoId} start={videoStart} end={videoEnd} poster={image || undefined} />
+        <YouTubeBackdrop
+          videoId={videoId}
+          start={videoStart}
+          end={videoEnd}
+          poster={image || undefined}
+          frame={getVideoPoster(videoId, videoStart)}
+          priority={priority}
+        />
       ) : image ? (
-        <FillImage src={image} alt="" sizes="100vw" priority zIndex={-10} />
+        <FillImage src={image} alt="" sizes="100vw" priority={priority} zIndex={-10} />
       ) : null}
       <div
         className={cn(
@@ -307,14 +315,14 @@ function SectionBlock({ block }: { block: Block }) {
   )
 }
 
-function PageHeaderBlock({ block }: { block: Block }) {
+function PageHeaderBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const title = blockStr(block, 'title')
   if (!title) return null
   const subtitle = blockStr(block, 'subtitle')
   const image = blockStr(block, 'image')
   return (
     <section className="relative isolate flex min-h-72 items-center overflow-hidden bg-header">
-      <FillImage src={image || '/images/eco-arrow-3-3.jpg'} alt="" priority sizes="100vw" zIndex={-10} className="opacity-40" />
+      <FillImage src={image || '/images/eco-arrow-3-3.jpg'} alt="" priority={priority} sizes="100vw" zIndex={-10} className="opacity-40" />
       <div className="absolute inset-0 -z-10 bg-white/92" />
       <Container className={cn('py-14', blockStr(block, 'align') === 'center' && 'text-center')}>
         <h1 data-reveal className="text-balance text-4xl font-semibold uppercase text-heading md:text-[59px] md:leading-[59px]">
@@ -475,7 +483,7 @@ function FormCtaBlock({ block }: { block: Block }) {
   )
 }
 
-function PartnerOfferBlock({ block }: { block: Block }) {
+function PartnerOfferBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const title = blockStr(block, 'title')
   const image = blockStr(block, 'image')
   const text = blockStr(block, 'text')
@@ -486,7 +494,7 @@ function PartnerOfferBlock({ block }: { block: Block }) {
     <div className="flex flex-col">
       {title && (
         <section className="relative isolate flex min-h-72 items-center overflow-hidden bg-header">
-          <FillImage src={image || '/images/team-2.jpg'} alt="" priority sizes="100vw" zIndex={-10} className="opacity-40" />
+          <FillImage src={image || '/images/team-2.jpg'} alt="" priority={priority} sizes="100vw" zIndex={-10} className="opacity-40" />
           <div className="absolute inset-0 -z-10 bg-white/92" />
           <Container className="py-14">
             <h1 data-reveal className="text-balance text-4xl font-semibold uppercase text-heading md:text-[59px] md:leading-[59px]">
@@ -839,7 +847,7 @@ function CtaBlock({ block }: { block: Block }) {
   )
 }
 
-async function ContactBlock({ block }: { block: Block }) {
+async function ContactBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const title = blockStr(block, 'title')
   const background = blockStr(block, 'background')
   const photo = blockStr(block, 'photo')
@@ -856,7 +864,7 @@ async function ContactBlock({ block }: { block: Block }) {
 
   return (
     <section className="relative isolate min-h-[500px] overflow-hidden">
-      {background && <FillImage src={background} alt="" priority sizes="100vw" zIndex={-10} />}
+      {background && <FillImage src={background} alt="" priority={priority} sizes="100vw" zIndex={-10} />}
       <div className="absolute inset-0 -z-10 bg-white/92" />
 
       <div className="mx-auto w-full max-w-[1140px] px-[10px] pb-[60px] min-[1200px]:pb-[80px]">
@@ -875,7 +883,7 @@ async function ContactBlock({ block }: { block: Block }) {
                 width={254}
                 height={254}
                 sizes="(min-width: 1200px) 297px, 254px"
-                priority
+                priority={priority}
                 className="mt-[59px] size-[254px] rounded-full object-cover min-[1200px]:mt-[37px] min-[1200px]:size-[297px]"
               />
             )}
@@ -915,7 +923,7 @@ async function ContactBlock({ block }: { block: Block }) {
   )
 }
 
-async function VehicleListBlock({ block }: { block: Block }) {
+async function VehicleListBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const heading = blockStr(block, 'heading')
   const lead = blockStr(block, 'lead')
   const background = blockStr(block, 'background')
@@ -966,7 +974,7 @@ async function VehicleListBlock({ block }: { block: Block }) {
 
   return (
     <section className="relative isolate min-h-[400px] overflow-hidden pb-14 pt-[110px]">
-      {background && <FillImage src={background} alt="" priority sizes="100vw" zIndex={-10} />}
+      {background && <FillImage src={background} alt="" priority={priority} sizes="100vw" zIndex={-10} />}
       <div className="absolute inset-0 -z-10 bg-[#ffffffeb]" />
       <div className="mx-auto w-full max-w-[1140px] px-[30px] max-[767px]:px-4">
         {heading && (
@@ -1129,7 +1137,7 @@ async function ProjectListBlock({ block }: { block: Block }) {
   )
 }
 
-async function TeamSeasonBlock({ block }: { block: Block }) {
+async function TeamSeasonBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const year = blockStr(block, 'year')
   if (!year) return null
   const label = blockStr(block, 'label')
@@ -1179,7 +1187,7 @@ async function TeamSeasonBlock({ block }: { block: Block }) {
   return (
     <div className="flex flex-col">
       <section className="relative isolate min-h-[500px] overflow-hidden">
-        {background && <FillImage src={background} alt="" priority sizes="100vw" zIndex={-10} />}
+        {background && <FillImage src={background} alt="" priority={priority} sizes="100vw" zIndex={-10} />}
         <div className="absolute inset-0 -z-10" style={{ backgroundColor: overlay }} />
         <div className="mx-auto w-full max-w-[1210px] px-4 pb-[70px] pt-[170px] text-center min-[1200px]:pt-[210px]">
           <h1 data-reveal className="text-[42px] font-semibold uppercase leading-[1.2] text-heading md:text-[59px]">
@@ -1217,7 +1225,7 @@ async function TeamSeasonBlock({ block }: { block: Block }) {
   )
 }
 
-async function PartnerSeasonBlock({ block }: { block: Block }) {
+async function PartnerSeasonBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const year = blockStr(block, 'year')
   if (!year) return null
   const background = blockStr(block, 'background')
@@ -1271,7 +1279,7 @@ async function PartnerSeasonBlock({ block }: { block: Block }) {
   return (
     <div className="flex flex-col">
       <section className="relative isolate min-h-[400px] overflow-hidden">
-        {data.background && <FillImage src={data.background} alt="" priority sizes="100vw" zIndex={-10} />}
+        {data.background && <FillImage src={data.background} alt="" priority={priority} sizes="100vw" zIndex={-10} />}
         <div className="absolute inset-0 -z-10" style={{ backgroundColor: data.overlay }} />
 
         <div className="mx-auto w-full max-w-[1140px] px-[30px] pb-[70px] pt-[70px] max-[767px]:px-4">
@@ -1341,12 +1349,12 @@ function QuoteBlock({ block }: { block: Block }) {
   )
 }
 
-async function BlockView({ block }: { block: Block }) {
+async function BlockView({ block, priority = false }: { block: Block; priority?: boolean }) {
   switch (block.type) {
     case 'hero':
-      return <HeroBlock block={block} />
+      return <HeroBlock block={block} priority={priority} />
     case 'pageHeader':
-      return <PageHeaderBlock block={block} />
+      return <PageHeaderBlock block={block} priority={priority} />
     case 'heading':
       return <HeadingBlock block={block} />
     case 'text':
@@ -1360,21 +1368,21 @@ async function BlockView({ block }: { block: Block }) {
     case 'formCta':
       return <FormCtaBlock block={block} />
     case 'partnerOffer':
-      return <PartnerOfferBlock block={block} />
+      return <PartnerOfferBlock block={block} priority={priority} />
     case 'vehicleFeature':
       return <VehicleFeatureBlock block={block} />
     case 'vehicleList':
-      return <VehicleListBlock block={block} />
+      return <VehicleListBlock block={block} priority={priority} />
     case 'postList':
       return <PostListBlock block={block} />
     case 'projectList':
       return <ProjectListBlock block={block} />
     case 'teamSeason':
-      return <TeamSeasonBlock block={block} />
+      return <TeamSeasonBlock block={block} priority={priority} />
     case 'partnerSeason':
-      return <PartnerSeasonBlock block={block} />
+      return <PartnerSeasonBlock block={block} priority={priority} />
     case 'contact':
-      return <ContactBlock block={block} />
+      return <ContactBlock block={block} priority={priority} />
     case 'joinCta':
       return <JoinCta />
     case 'image':
@@ -1412,9 +1420,14 @@ async function BlockView({ block }: { block: Block }) {
   }
 }
 
-export async function BlockRenderer({ blocks }: { blocks: Block[] }) {
+/**
+ * Renderuje bloki strony. Tylko pierwszy blok (zwykle hero lub nagłówek) dostaje
+ * obrazy z `priority`: preload wielu dużych teł naraz konkuruje o łącze z obrazem,
+ * który użytkownik faktycznie widzi jako pierwszy (LCP).
+ */
+export async function BlockRenderer({ blocks, priority = true }: { blocks: Block[]; priority?: boolean }) {
   if (blocks.length === 0) return null
-  const rendered = await Promise.all(blocks.map((block) => BlockView({ block })))
+  const rendered = await Promise.all(blocks.map((block, index) => BlockView({ block, priority: priority && index === 0 })))
   return (
     <div className="flex flex-col">
       {rendered.map((node, index) => (
