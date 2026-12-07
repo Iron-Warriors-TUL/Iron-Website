@@ -1038,13 +1038,14 @@ async function VehicleListBlock({ block, priority = false }: { block: Block; pri
         {lead && <Paragraphs text={lead} className="mt-6 max-w-[900px]" />}
 
         <div className="mt-16 flex flex-col gap-14">
-          {selected.map((vehicle) => (
+          {selected.map((vehicle, index) => (
             <article
               key={vehicle.id}
               data-reveal
               className="flex flex-col gap-10 border-b border-black pb-[15px] md:flex-row md:items-center md:gap-[30px]"
             >
-              <div className="order-2 flex w-full flex-col md:order-1 md:w-1/2">
+              {/* Na komputerze zdjęcie na przemian z lewej i prawej (jak na starej stronie). */}
+              <div className={cn('order-2 flex w-full flex-col md:w-1/2', index % 2 === 0 ? 'md:order-1' : 'md:order-2')}>
                 {showGalleries && (
                   <Gallery
                     images={galleries.get(vehicle.slug) ?? []}
@@ -1057,7 +1058,7 @@ async function VehicleListBlock({ block, priority = false }: { block: Block; pri
                 )}
               </div>
 
-              <div className="order-1 flex w-full flex-col items-start gap-5 md:order-2 md:w-1/2">
+              <div className={cn('order-1 flex w-full flex-col items-start gap-5 md:w-1/2', index % 2 === 0 ? 'md:order-2' : 'md:order-1')}>
                 <h2 className="text-left text-[29px] font-thin leading-[39px] text-heading md:text-[39px]" style={titleStyle}>
                   {vehicle.name}
                 </h2>
