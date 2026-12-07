@@ -8,6 +8,7 @@ import type { Member, Partner, PartnerGroup, PartnerYear, TeamSection } from '@/
 import { cn } from '@/lib/utils'
 import { Gallery, JoinCta, OrangeLink, Paragraphs, StatGrid } from './section'
 import { AnimatedNumber } from './animated-number'
+import { BrochureViewer } from './brochure-viewer'
 import { CountryFlag } from './country-flag'
 import { FixedImage, FillImage } from './smart-image'
 import { MapEmbed } from './map-embed'
@@ -532,6 +533,8 @@ function PartnerOfferBlock({ block, priority = false }: { block: Block; priority
   const offerLabel = blockStr(block, 'offerLabel')
   const contactLabel = blockStr(block, 'contactLabel')
   const contactHref = blockStr(block, 'contactHref')
+  const brochureTitle = blockStr(block, 'brochureTitle')
+  const brochurePages = blockImages(block, 'brochurePages')
   return (
     <div className="flex flex-col">
       {title && (
@@ -559,6 +562,14 @@ function PartnerOfferBlock({ block, priority = false }: { block: Block; priority
               </OrangeLink>
             )}
           </div>
+          {brochurePages.length > 0 && (
+            <div data-reveal className="mt-8 flex w-full flex-col gap-6">
+              {brochureTitle && (
+                <h2 className="text-[29px] font-semibold uppercase text-heading md:text-[39px]">{brochureTitle}</h2>
+              )}
+              <BrochureViewer pages={brochurePages} title={brochureTitle || 'Oferta sponsorska'} />
+            </div>
+          )}
         </Container>
       </section>
     </div>

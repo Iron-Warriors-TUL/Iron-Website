@@ -134,9 +134,20 @@ export const becomePartnerPage = {
   title: 'Zostań partnerem',
   image: '/images/team-2.jpg',
   text: 'Jesteś zainteresowany współpracą z naszym projektem? Zapraszamy do zapoznania się z naszą ofertą sponsorską lub bezpośredniego kontaktu z naszym zespołem. Po wstępnym ustaleniu formy oraz po określeniu kwoty, jaką chcesz przeznaczyć na wsparcie dla naszego zespołu, będziemy mieli możliwość przedstawienia przykładowej umowy zawieranej pomiędzy zespołem a sponsorem. Jeśli forma czy wysokość wsparcia, jakie chcesz nam zaoferować odbiega od tych prezentowanych w ofercie sponsorskiej, prosimy o kontakt, celem omówienia współpracy. Widoczność w mediach – nie tylko tych regionalnych – jest dla nas równie ważna, co pomoc finansowa. Zatem zachęcamy do kontaktu również w tym zakresie.',
-  offerLabel: 'Oferta sponsorska',
+  offerLabel: 'Pobierz ofertę (PDF)',
   contactLabel: 'Kontakt',
   contactHref: '/kontakt',
+  brochureTitle: 'Oferta sponsorska',
+  // Strony broszury (pliku PDF z „Ustawień strony”) w kolejności czytania. Broszura jest
+  // składana w trzy, więc w PDF okładka jest po prawej stronie pierwszej kartki.
+  brochurePages: [
+    '/images/oferta/oferta-sponsorska-01-okladka.jpg',
+    '/images/oferta/oferta-sponsorska-02-o-nas.jpg',
+    '/images/oferta/oferta-sponsorska-03-partner.jpg',
+    '/images/oferta/oferta-sponsorska-04-partner-wspierajacy.jpg',
+    '/images/oferta/oferta-sponsorska-05-partner-strategiczny-glowny.jpg',
+    '/images/oferta/oferta-sponsorska-06-kontakt.jpg',
+  ],
 }
 
 export const joinCta = {

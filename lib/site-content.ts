@@ -750,7 +750,8 @@ export const partners: PartnerYear[] = [
   },
 ]
 
-export const sponsorPdf = 'https://ironwarriors.p.lodz.pl/wp-content/uploads/2026/05/Broszura-sponsorska-bez-spadow.pdf'
+// Plik w public/docs (dawniej w WordPressie, który zniknie po zmianie strony).
+export const sponsorPdf = '/docs/oferta-sponsorska-iron-warriors.pdf'
 
 export const projectCategories = [
   {

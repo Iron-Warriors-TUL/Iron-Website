@@ -1,5 +1,6 @@
 import type { Block, BlockType, StatItem } from './blocks'
 import type { Data } from './content-registry'
+import { becomePartnerPage } from './page-content'
 
 /*
  * Konwersja klasycznych danych strony (pola formularza, wartości domyślne)
@@ -177,6 +178,10 @@ export function becomePartnerBlocks(data: Data): Block[] {
       offerLabel: text(data.offerLabel),
       contactLabel: text(data.contactLabel),
       contactHref: text(data.contactHref),
+      brochureTitle: text(data.brochureTitle),
+      brochurePages: Array.isArray(data.brochurePages)
+        ? data.brochurePages.filter((item): item is string => typeof item === 'string')
+        : becomePartnerPage.brochurePages,
     }),
     block('joinCta', 'become-partner-join', {}),
   ]
