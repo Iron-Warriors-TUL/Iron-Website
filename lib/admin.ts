@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 
-export const ADMIN_PATH = '/iw-panel-7k2q'
+export const ADMIN_PATH = '/admin'
 
 export async function getCmsSession() {
   const session = await auth.api.getSession({ headers: await headers() })

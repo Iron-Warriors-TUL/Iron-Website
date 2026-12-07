@@ -11,7 +11,7 @@ import { PageEditor } from './page-editor'
 import { PeopleEditor } from './people-editor'
 import { LinesEditor, type LineReferences } from './lines-editor'
 import { RichTextField } from './rich-text-field'
-import { deleteContentEntry, saveContent } from '@/app/iw-panel-7k2q/actions'
+import { deleteContentEntry, saveContent } from '@/app/admin/actions'
 
 export function ContentForm({
   areaKey,

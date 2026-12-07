@@ -1,7 +1,7 @@
 'use client'
 
 import { useActionState, useEffect, useRef } from 'react'
-import type { FormState } from '@/app/iw-panel-7k2q/actions'
+import type { FormState } from '@/app/admin/actions'
 
 export function AdminForm({
   action,

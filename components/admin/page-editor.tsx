@@ -1,6 +1,6 @@
 'use client'
 
-import { deleteContentEntry, saveContent } from '@/app/iw-panel-7k2q/actions'
+import { deleteContentEntry, saveContent } from '@/app/admin/actions'
 import type { Data } from '@/lib/content-registry'
 import { AdminForm } from './admin-form'
 import { BlockEditor } from './block-editor'

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-const ADMIN_PATH = '/iw-panel-7k2q'
+const ADMIN_PATH = '/admin'
 
 type NavLink = { href: string; label: string; icon: typeof LayoutDashboard; adminOnly?: boolean; exact?: boolean }
 

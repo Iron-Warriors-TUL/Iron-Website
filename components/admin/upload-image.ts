@@ -1,4 +1,4 @@
-import { uploadImage } from '@/app/iw-panel-7k2q/actions'
+import { uploadImage } from '@/app/admin/actions'
 
 /** Przesyła pojedynczy plik przez akcję serwerową i zwraca adres albo błąd. */
 export function uploadImageFile(file: File): Promise<{ url?: string; error?: string }> {

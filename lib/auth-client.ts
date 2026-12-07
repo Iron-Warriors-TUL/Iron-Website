@@ -6,7 +6,7 @@ import { twoFactorClient } from 'better-auth/client/plugins'
 export const authClient = createAuthClient({
   plugins: [
     twoFactorClient({
-      twoFactorPage: '/iw-panel-7k2q/two-factor',
+      twoFactorPage: '/admin/two-factor',
     }),
   ],
 })

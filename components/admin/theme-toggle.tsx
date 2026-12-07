@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react'
 import { Moon, Sun } from 'lucide-react'
-import { saveTheme } from '@/app/iw-panel-7k2q/actions'
+import { saveTheme } from '@/app/admin/actions'
 import { useAdminTheme } from './admin-theme-shell'
 
 export function ThemeToggle() {

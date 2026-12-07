@@ -1,7 +1,7 @@
 # Konta i role w panelu
 
 Dokument opisuje zarządzanie dostępem do panelu CMS. Sekcja jest widoczna wyłącznie dla
-administratorów: **Administracja → Konta i role** (`/iw-panel-7k2q/konta`).
+administratorów: **Administracja → Konta i role** (`/admin/konta`).
 
 Edytor, który spróbuje otworzyć ten adres, zostanie odesłany na pulpit z komunikatem
 o braku uprawnień. Uprawnienia są sprawdzane także w akcjach serwerowych, więc samo
@@ -29,7 +29,7 @@ ukrycie menu nie wystarcza do obejścia zabezpieczeń.
 5. Kliknij **Dodaj konto**.
 
 E-mail musi być unikalny. Nowe konto od razu może logować się pod adresem
-`/iw-panel-7k2q/login`; rejestracja w przeglądarce jest wyłączona.
+`/admin/login`; rejestracja w przeglądarce jest wyłączona.
 
 ## Edycja konta
 
@@ -92,8 +92,8 @@ pierwszego uruchomienia (szczegóły w [SETUP.md](SETUP.md) i [MAINTENANCE.md](M
 
 ## Powiązane pliki
 
-- `app/iw-panel-7k2q/(dash)/konta/page.tsx` — lista kont (tylko administrator).
-- `app/iw-panel-7k2q/(dash)/konta/[id]/page.tsx` — formularz dodawania i edycji konta.
-- `app/iw-panel-7k2q/actions.ts` — akcje `saveAccount`, `deleteAccount`, `resetAccountSecurity`.
+- `app/admin/(dash)/konta/page.tsx` — lista kont (tylko administrator).
+- `app/admin/(dash)/konta/[id]/page.tsx` — formularz dodawania i edycji konta.
+- `app/admin/actions.ts` — akcje `saveAccount`, `deleteAccount`, `resetAccountSecurity`.
 - `lib/roles.ts` — definicje ról i uprawnień.
 - `lib/admin.ts` — `requireAdminPage` i `requireAdmin`.

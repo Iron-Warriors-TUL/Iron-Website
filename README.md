@@ -66,7 +66,7 @@ docker compose down        # zachowuje wolumeny z bazą i uploadami
 
 | | |
 |---|---|
-| **Adres** | http://localhost:3000/iw-panel-7k2q/login |
+| **Adres** | http://localhost:3000/admin/login |
 | **Pierwsze konto** | `ADMIN_EMAIL`, `ADMIN_PASSWORD` (min. 12 znaków) i opcjonalnie `ADMIN_NAME` z pliku `.env` obok `docker-compose.yml` (nie `.env.local`) |
 | **Bootstrap** | Idempotentny, więc po pierwszym uruchomieniu możesz usunąć `ADMIN_PASSWORD` z `.env`. Konto zostanie w bazie |
 | **Rejestracja** | Zablokowana w przeglądarce |

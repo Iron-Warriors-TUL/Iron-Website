@@ -8,7 +8,7 @@ import { passwordPolicyError } from './password-policy'
  * Czysta walidacja i parsowanie danych z formularzy panelu CMS.
  * Bez zależności od bazy, sesji ani Next.js, dzięki czemu da się to testować
  * jednostkowo (tests/cms-validation.test.ts). Akcje serwerowe w
- * app/iw-panel-7k2q/actions.ts tylko z tego korzystają.
+ * app/admin/actions.ts tylko z tego korzystają.
  */
 
 export type FormState = { error?: string; ok?: boolean; message?: string }

@@ -142,3 +142,26 @@ Cron (codziennie 3:30): `30 3 * * * /srv/iron-warriors/backup.sh >> /var/log/iw-
 - Miejsce na dysku: kopie i obrazy Dockera rosną. Raz w miesiącu `docker system prune` i `df -h`.
 - Konta CMS: przy odejściu osoby z zespołu usuń jej konto w *Ustawienia → Konta*.
 - Wszyscy administratorzy powinni mieć włączone 2FA (widać to na liście kont).
+
+## Panel tylko przez VPN
+
+Panel jest pod `/admin` (logowanie `/admin/login`, krótko `/login`). Ścieżki panelu i API
+logowania (`/api/auth/`) wpuszczaj na serwerze tylko z sieci VPN: gotowy fragment konfiguracji
+nginx jest w `deploy/nginx-panel-vpn.conf` (uzupełnij adres sieci VPN). Strona publiczna
+i obrazy (`/api/media`, `/api/uploads`, `/api/video-poster`) zostają dostępne dla wszystkich.
+
+## Logowanie kontem Microsoft (SSO)
+
+1. W Entra ID: *App registrations → New registration*, konto tylko z tej organizacji.
+   Redirect URI (Web): `https://<domena>/api/auth/callback/microsoft-entra-id`.
+2. *App roles*: dodaj role o wartościach `cms.admin` i `cms.editor` (albo własne, wtedy ustaw
+   `SSO_ADMIN_ROLES` / `SSO_EDITOR_ROLES`). W *Enterprise applications → Users and groups*
+   przypisz role osobom lub grupom. Te same role mogą obsługiwać inne aplikacje wewnętrzne.
+3. *Certificates & secrets*: utwórz sekret klienta.
+4. W `.env` na serwerze ustaw `SSO_MICROSOFT_TENANT_ID`, `SSO_MICROSOFT_CLIENT_ID`,
+   `SSO_MICROSOFT_CLIENT_SECRET` (zob. `.env.example`) i zrestartuj kontener.
+
+Na stronie logowania pojawi się przycisk „Zaloguj kontem Microsoft”. Rola w panelu jest brana
+z claimu `roles` przy każdym logowaniu; konto bez roli lub spoza domeny `ironwarriors.eu` nie
+wejdzie. Istniejące konto z tym samym adresem e-mail zostanie połączone z kontem Microsoft.
+Logowanie hasłem działa dalej (konto awaryjne administratora).

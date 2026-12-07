@@ -39,6 +39,10 @@ const nextConfig = {
       { pathname: '/api/video-poster/**', search: '' },
     ],
   },
+  async redirects() {
+    // Krótki adres logowania do panelu.
+    return [{ source: '/login', destination: '/admin/login', permanent: false }]
+  },
   async rewrites() {
     // Maski adresów zgodne z docelowym serwisem WordPress.
     return [
@@ -77,7 +81,7 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
       {
-        source: '/iw-panel-7k2q/:path*',
+        source: '/admin/:path*',
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
           { key: 'Cache-Control', value: 'no-store' },

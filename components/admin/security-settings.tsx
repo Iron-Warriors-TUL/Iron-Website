@@ -6,7 +6,7 @@ import Image from 'next/image'
 import QRCode from 'qrcode'
 import { ShieldCheck, ShieldOff } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
-import { disableTwoFactor, revokeTrustedDevices } from '@/app/iw-panel-7k2q/security-actions'
+import { disableTwoFactor, revokeTrustedDevices } from '@/app/admin/security-actions'
 import { Field, inputClass } from './fields'
 
 type Step = 'idle' | 'scan' | 'done'

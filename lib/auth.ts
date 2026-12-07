@@ -1,10 +1,12 @@
 import { betterAuth } from 'better-auth'
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api'
 import { twoFactor } from 'better-auth/plugins'
+import { genericOAuth, microsoftEntraId } from 'better-auth/plugins/generic-oauth'
 import { nextCookies } from 'better-auth/next-js'
 import { pool } from '@/lib/db'
 import { createLoginLock, parseTrustedProxies, resolveClientIp } from '@/lib/login-lock'
 import { writeAuditLog } from '@/lib/audit'
+import { getSsoConfig, isAllowedEmail, peekSsoRole, rememberSsoRole, roleFromClaims, SSO_PROVIDER_ID, takeSsoRole } from '@/lib/sso'
 
 const isV0Preview = Boolean(
   process.env.V0_RUNTIME_URL ||
@@ -54,11 +56,49 @@ function shouldLogBlocked(key: string): boolean {
   return true
 }
 
+const sso = getSsoConfig()
+
+/** Logowanie kontem Microsoft (lib/sso.ts). Bez konfiguracji w zmiennych środowiskowych: brak. */
+function ssoPlugins() {
+  if (!sso) return []
+  const provider = microsoftEntraId({
+    tenantId: sso.tenantId,
+    clientId: sso.clientId,
+    clientSecret: sso.clientSecret,
+  })
+  const baseUserInfo = provider.getUserInfo
+  return [
+    genericOAuth({
+      config: [
+        {
+          ...provider,
+          name: 'Microsoft',
+          // Tylko konta z rolą aplikacji (claim `roles`) w dozwolonej domenie. Zwrócenie null
+          // kończy logowanie błędem (przekierowanie na stronę logowania z ?error=…).
+          getUserInfo: async (tokens) => {
+            const info = baseUserInfo ? await baseUserInfo(tokens) : null
+            if (!info) return null
+            const upn = typeof info.preferred_username === 'string' ? info.preferred_username : undefined
+            const email = isAllowedEmail(info.email, sso.allowedDomains) ? info.email : upn
+            if (!isAllowedEmail(email, sso.allowedDomains)) return null
+            const role = roleFromClaims(info.roles, sso)
+            if (!role) return null
+            rememberSsoRole(email, role)
+            // Konto pochodzi z naszego katalogu i domeny, więc adres uznajemy za potwierdzony.
+            return { ...info, email: email.toLowerCase(), emailVerified: true }
+          },
+        },
+      ],
+    }),
+  ]
+}
+
 export const auth = betterAuth({
   appName: 'Iron Warriors CMS',
   database: pool,
   plugins: [
     twoFactor({ issuer: 'Iron Warriors CMS' }),
+    ...ssoPlugins(),
     // Musi być ostatnia: pozwala akcjom serwerowym (auth.api.*) ustawiać ciasteczka sesji.
     nextCookies(),
   ],
@@ -99,6 +139,25 @@ export const auth = betterAuth({
       }
     }),
     after: createAuthMiddleware(async (ctx) => {
+      if (sso && ctx.path === `/callback/${SSO_PROVIDER_ID}`) {
+        // Rola z tokenu nadpisuje rolę w bazie przy każdym logowaniu przez SSO.
+        const user = ctx.context.newSession?.user as { id: string; email: string; role?: string } | undefined
+        if (!user) return
+        const role = takeSsoRole(user.email)
+        if (role && role !== user.role) {
+          await pool.query('UPDATE "user" SET "role" = $1, "updatedAt" = NOW() WHERE "id" = $2', [role, user.id])
+        }
+        await writeAuditLog(pool, {
+          actorId: user.id,
+          action: 'auth.login_success',
+          targetType: 'user',
+          targetId: user.id,
+          details: { email: user.email, method: 'sso', role: role ?? user.role ?? null },
+          ipAddress: clientIp(ctx.request),
+          userAgent: ctx.request?.headers.get('user-agent') ?? null,
+        })
+        return
+      }
       if (ctx.path !== '/sign-in/email') return
       const email = String((ctx.body as { email?: unknown } | undefined)?.email ?? '')
       const ip = clientIp(ctx.request)
@@ -186,6 +245,14 @@ export const auth = betterAuth({
         ]
       : []),
   ],
+  account: {
+    accountLinking: {
+      // Istniejące konto z tym samym adresem zostaje połączone z kontem Microsoft przy
+      // pierwszym logowaniu przez SSO (konta zakładane w panelu nie mają potwierdzonego adresu).
+      trustedProviders: sso ? [SSO_PROVIDER_ID] : [],
+      requireLocalEmailVerified: false,
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 8,
     updateAge: 60 * 60,
@@ -210,7 +277,11 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async () => {
+        // Rejestracja jest wyłączona. Wyjątek: pierwsze logowanie przez SSO osoby z rolą
+        // aplikacji w Entra ID (rola sprawdzona w getUserInfo powyżej).
+        before: async (user, ctx) => {
+          const role = sso && ctx?.path === `/callback/${SSO_PROVIDER_ID}` ? peekSsoRole(user.email) : null
+          if (role) return { data: { ...user, role } }
           throw new APIError('FORBIDDEN', { message: 'Rejestracja jest wyłączona.' })
         },
       },

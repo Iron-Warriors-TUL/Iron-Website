@@ -27,7 +27,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 4. Project Architecture & Commands
 - **Tech Stack:** TypeScript, Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS 4, PostgreSQL 17 (`pg`), better-auth (TOTP 2FA), Vercel Blob (opcjonalnie). pnpm 12 (`npx pnpm@12.3.4 …` gdy brak corepack). Docker + docker-compose na serwerze uczelnianym.
-- **Directory Structure:** `app/(site)/` – strona publiczna; `app/iw-panel-7k2q/` – panel CMS (server actions w `actions.ts`); `app/api/` – trasy (media, uploads, video-poster, auth); `components/site/` i `components/admin/` – UI; `lib/` – logika (treści, cache, auth, walidacja); `db/` – migracje SQL; `scripts/` – migracje, seed, zakładanie kont; `tests/` – testy jednostkowe; `proxy.ts` + `lib/csp.ts` – CSP: panel ze ścisłym nonce, strona publiczna ze stałą polityką (ISR).
+- **Directory Structure:** `app/(site)/` – strona publiczna; `app/admin/` – panel CMS (server actions w `actions.ts`); `app/api/` – trasy (media, uploads, video-poster, auth); `components/site/` i `components/admin/` – UI; `lib/` – logika (treści, cache, auth, walidacja); `db/` – migracje SQL; `scripts/` – migracje, seed, zakładanie kont; `tests/` – testy jednostkowe; `proxy.ts` + `lib/csp.ts` – CSP: panel ze ścisłym nonce, strona publiczna ze stałą polityką (ISR).
 - **Dev:** `docker start iron-website-postgres-1` (baza na 127.0.0.1:55432), `pnpm db:migrate`, `pnpm dev` (http://localhost:3000).
 - **Build Command:** `pnpm build`
 - **Check Commands:** `pnpm typecheck`, `pnpm lint`

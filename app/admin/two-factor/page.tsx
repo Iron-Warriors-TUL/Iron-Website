@@ -25,7 +25,7 @@ export default function TwoFactorPage() {
       setError('Nieprawidłowy kod weryfikacyjny.')
       return
     }
-    router.push('/iw-panel-7k2q')
+    router.push('/admin')
     router.refresh()
   }
 

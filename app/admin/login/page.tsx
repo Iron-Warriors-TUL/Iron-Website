@@ -1,9 +1,11 @@
 import { redirect } from 'next/navigation'
 import { ADMIN_PATH, getAdminSession } from '@/lib/admin'
 import { LoginForm } from '@/components/admin/login-form'
+import { isSsoEnabled } from '@/lib/sso'
 import { FixedImage } from '@/components/site/smart-image'
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string | string[] }> }) {
+  const { error } = await searchParams
   if (await getAdminSession()) redirect(ADMIN_PATH)
 
   return (
@@ -19,7 +21,7 @@ export default async function LoginPage() {
         />
         <h1 className="mb-1 text-center text-xl font-bold">Logowanie</h1>
         <p className="mb-6 text-center text-sm text-muted-foreground">Panel zarządzania treścią</p>
-        <LoginForm redirectTo={ADMIN_PATH} />
+        <LoginForm redirectTo={ADMIN_PATH} ssoEnabled={isSsoEnabled()} ssoError={error === 'sso'} />
       </div>
     </div>
   )

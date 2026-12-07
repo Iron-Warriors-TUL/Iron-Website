@@ -22,7 +22,8 @@ describe('isValidPageSlug', () => {
   it('odrzuca adresy zajęte przez trasy, rewrite lub pliki', () => {
     assert.equal(isValidPageSlug('blog'), false)
     assert.equal(isValidPageSlug('kontakt'), false)
-    assert.equal(isValidPageSlug('iw-panel-7k2q'), false)
+    assert.equal(isValidPageSlug('admin'), false)
+    assert.equal(isValidPageSlug('login'), false)
     assert.equal(isValidPageSlug('zespol-2025-2026'), false)
     assert.equal(isValidPageSlug('partnerzy-2026'), false)
     assert.equal(isValidPageSlug('projekty-mnisw'), false)

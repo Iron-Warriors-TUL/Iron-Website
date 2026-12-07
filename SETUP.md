@@ -148,7 +148,7 @@ corepack pnpm dev
 
 Otwórz http://localhost:3000
 
-Panel CMS: http://localhost:3000/iw-panel-7k2q/login
+Panel CMS: http://localhost:3000/admin/login
 
 | E-mail | Hasło |
 | --- | --- |
@@ -248,7 +248,7 @@ corepack pnpm build     # 23 strony, WYMAGA bazy
 
 ```
 app/(site)/                  strony publiczne (główna, bolidy, zespół, partnerzy, …)
-app/iw-panel-7k2q/(dash)/    panel CMS (tresc/, konta/, nawigacja, blog, bolidy, projekty, ustawienia)
+app/admin/(dash)/    panel CMS (tresc/, konta/, nawigacja, blog, bolidy, projekty, ustawienia)
 components/site/             navbar, stopka, galerie, film YouTube, obrazy
 components/admin/            formularze panelu
 lib/content-registry.ts      źródło prawdy: 17 obszarów, pola formularzy, domyślne treści

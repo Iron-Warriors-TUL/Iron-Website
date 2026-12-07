@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from 'lucide-react'
-import { uploadImage } from '@/app/iw-panel-7k2q/actions'
+import { uploadImage } from '@/app/admin/actions'
 import { inputClass } from './fields'
 
 /** Opcja listy wyboru: wartość zapisywana w treści i nazwa widoczna dla redaktora. */

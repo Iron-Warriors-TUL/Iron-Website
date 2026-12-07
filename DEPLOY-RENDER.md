@@ -11,7 +11,7 @@ Plik `render.yaml` opisuje całe środowisko: darmowy Web Service (Node 24) i da
    - `ADMIN_EMAIL`: e-mail konta administratora,
    - `ADMIN_PASSWORD`: własne, losowe hasło (min. 12 znaków; wartości z przykładów są odrzucane).
 5. Kliknij **Deploy Blueprint**. Gdy usługa `iron-warriors` ma status **Live**, adres strony jest u góry jej strony (np. `https://iron-warriors.onrender.com`).
-6. Panel: `<adres>/iw-panel-7k2q`. Konto dla klienta (rola edytor) najlepiej założyć w panelu, w zakładce kont.
+6. Panel: `<adres>/admin`. Konto dla klienta (rola edytor) najlepiej założyć w panelu, w zakładce kont.
 
 `BETTER_AUTH_SECRET` generuje Render, a publiczny adres (`RENDER_EXTERNAL_URL`) aplikacja odczytuje sama, więc nie trzeba nic więcej ustawiać.
 

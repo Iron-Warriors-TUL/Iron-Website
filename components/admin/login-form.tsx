@@ -3,12 +3,37 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { authClient } from '@/lib/auth-client'
+import { SSO_PROVIDER_ID } from '@/lib/sso-provider'
 import { Field, inputClass } from './fields'
 
-export function LoginForm({ redirectTo }: { redirectTo: string }) {
+type LoginFormProps = {
+  redirectTo: string
+  /** Pokazuje przycisk logowania kontem Microsoft (lib/sso.ts). */
+  ssoEnabled?: boolean
+  /** Błąd z przekierowania po nieudanym logowaniu przez SSO. */
+  ssoError?: boolean
+}
+
+export function LoginForm({ redirectTo, ssoEnabled = false, ssoError = false }: LoginFormProps) {
   const router = useRouter()
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(
+    ssoError ? 'Logowanie kontem Microsoft nie powiodło się. Konto musi mieć rolę w aplikacji CMS.' : null,
+  )
   const [pending, setPending] = useState(false)
+
+  async function onSso() {
+    setError(null)
+    setPending(true)
+    const res = await authClient.signIn.social({
+      provider: SSO_PROVIDER_ID,
+      callbackURL: redirectTo,
+      errorCallbackURL: `${redirectTo}/login?error=sso`,
+    })
+    if (res.error) {
+      setPending(false)
+      setError('Nie udało się rozpocząć logowania kontem Microsoft.')
+    }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -23,7 +48,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       {
         onSuccess(context) {
           if ('twoFactorRedirect' in context.data && context.data.twoFactorRedirect) {
-            router.push('/iw-panel-7k2q/two-factor')
+            router.push('/admin/two-factor')
           } else {
             router.push(redirectTo)
           }
@@ -72,6 +97,23 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
       >
         {pending ? 'Proszę czekać…' : 'Zaloguj się'}
       </button>
+      {ssoEnabled && (
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            lub
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <button
+            type="button"
+            onClick={onSso}
+            disabled={pending}
+            className="rounded-sm border border-border bg-card px-4 py-2.5 font-bold transition-colors hover:bg-muted disabled:opacity-50"
+          >
+            Zaloguj kontem Microsoft
+          </button>
+        </>
+      )}
     </form>
   )
 }
