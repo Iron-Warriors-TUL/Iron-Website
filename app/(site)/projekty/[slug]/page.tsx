@@ -11,6 +11,12 @@ import { ProjectTimeline, type TimelineYear } from '@/components/site/project-ti
 
 type Props = { params: Promise<{ slug: string }> }
 
+// Bez listy ścieżek przy buildzie (build nie łączy się z bazą): każda strona powstaje
+// przy pierwszym wejściu i trafia do cache (ISR), jak pozostałe strony publiczne.
+export async function generateStaticParams() {
+  return []
+}
+
 const categoryBySlug: Record<string, string> = {
   mnisw: 'MNiSW',
   'rada-kol': 'Rada Kół Naukowych PŁ',
@@ -42,13 +48,6 @@ export default async function ProjectCategoryPage({ params }: Props) {
 
   const projects = (await getProjects()).filter((p) => p.category === categoryBySlug[slug])
 
-  return (
-    <>
-      {/* overflow-clip zamiast overflow-hidden: przy hidden oś czasu nie przykleja się (sticky). */}
-      <section className="relative isolate overflow-clip pb-[50px] pt-[100px]">
-        <FillImage src="/images/20221006-212150_resize.jpg" alt="" priority sizes="100vw" zIndex={-10} />
-        <div className="absolute inset-0 -z-10 bg-[#fffffff2]" />
-        <div className="mx-auto w-full max-w-[1140px] px-[10px] min-[1200px]:px-0">
   // Oś czasu: pierwszy projekt z danym okresem realizacji dostaje kotwicę.
   const years: TimelineYear[] = []
   const anchorByIndex = new Map<number, string>()
@@ -61,6 +60,13 @@ export default async function ProjectCategoryPage({ params }: Props) {
   })
   const showTimeline = years.length > 1
 
+  return (
+    <>
+      {/* overflow-clip zamiast overflow-hidden: przy hidden oś czasu nie przykleja się (sticky). */}
+      <section className="relative isolate overflow-clip pb-[50px] pt-[100px]">
+        <FillImage src="/images/20221006-212150_resize.jpg" alt="" priority sizes="100vw" zIndex={-10} />
+        <div className="absolute inset-0 -z-10 bg-[#fffffff2]" />
+        <div className="mx-auto w-full max-w-[1140px] px-[10px] min-[1200px]:px-0">
           <h1 className="sr-only">Projekty</h1>
           <h2 data-reveal className="pt-[10px] text-center text-[42px] font-semibold text-black md:text-[59px] md:leading-[59px]">
             Projekty

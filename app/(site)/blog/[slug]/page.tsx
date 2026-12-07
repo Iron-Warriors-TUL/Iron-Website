@@ -11,6 +11,12 @@ import { postBlocks } from '@/lib/entity-blocks'
 
 type Props = { params: Promise<{ slug: string }> }
 
+// Bez listy ścieżek przy buildzie (build nie łączy się z bazą): każda strona powstaje
+// przy pierwszym wejściu i trafia do cache (ISR), jak pozostałe strony publiczne.
+export async function generateStaticParams() {
+  return []
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getPublishedPost((await params).slug)
   return { title: p?.title ?? 'Blog', description: p?.excerpt || undefined }

@@ -6,16 +6,18 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
-# Build nie łączy się z bazą: wszystkie trasy są dynamiczne (nonce CSP),
-# więc obraz można zbudować bez działającego PostgreSQL.
+# Build nie łączy się z bazą (IW_BUILD_WITHOUT_DB, zob. lib/cms-cache.ts), więc obraz można
+# zbudować bez działającego PostgreSQL. Strony publiczne (ISR) prerenderowane z danymi
+# zastępczymi są usuwane z wyniku buildu: każda powstaje z bazy przy pierwszym żądaniu.
 FROM deps AS builder
 COPY . .
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
+    IW_BUILD_WITHOUT_DB=1 \
     BETTER_AUTH_URL=http://localhost:3000 \
     BETTER_AUTH_SECRET=build-only-secret-not-used-at-runtime-0123456789 \
     DATABASE_URL=postgresql://build:build@127.0.0.1:1/build
-RUN pnpm build
+RUN pnpm build && node scripts/drop-build-prerender.mjs
 
 FROM base AS runner
 # Postery filmów w tle (lib/video-poster.ts): ffmpeg wycina pierwszą klatkę, yt-dlp podaje
@@ -52,7 +54,9 @@ COPY --from=builder --chown=node:node /app/next.config.mjs ./next.config.mjs
 COPY --from=builder --chown=node:node /app/scripts ./scripts
 COPY --from=builder --chown=node:node /app/db ./db
 # .next/cache: punkt montowania wolumenu z cache obrazów i danych (docker-compose.yml).
-RUN mkdir -p public/uploads .next/cache && chown -R node:node public/uploads .next/cache
+# .next/server/route-cache: gotowe strony ISR (w docker-compose.yml tmpfs, bo reszta jest tylko do odczytu).
+RUN mkdir -p public/uploads .next/cache .next/server/route-cache \
+    && chown -R node:node public/uploads .next/cache .next/server/route-cache
 
 USER node
 EXPOSE 3000

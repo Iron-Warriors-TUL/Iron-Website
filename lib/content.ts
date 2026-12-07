@@ -77,7 +77,7 @@ const readStoredContent = cmsCache('site-content', async (area: string, entryKey
     .where(and(eq(siteContent.area, area), eq(siteContent.entryKey, entryKey)))
     .limit(1)
   return row?.data ?? null
-})
+}, null)
 
 /** Zwraca dane wpisu. Brakujące pola uzupełniają wartości domyślne z rejestru. */
 export const getContent = cache(async (area: string, entryKey = 'main'): Promise<Data> => {
@@ -93,7 +93,7 @@ const readEntryKeys = cmsCache('site-content-keys', async (area: string): Promis
     .where(eq(siteContent.area, area))
     .orderBy(asc(siteContent.entryKey))
   return rows.map((r) => r.entryKey)
-})
+}, [])
 
 export const getEntryKeys = cache(async (area: string): Promise<string[]> => {
   return [...new Set([...defaultKeys(area), ...(await readEntryKeys(area))])]

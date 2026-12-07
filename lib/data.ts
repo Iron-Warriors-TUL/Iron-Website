@@ -12,6 +12,7 @@ export type NavNode = ReturnType<typeof buildNavTree<NavItem>>[number]
 
 const readNavItems = cmsCache('nav-items', () =>
   db.select().from(navItems).orderBy(asc(navItems.sortOrder), asc(navItems.id)),
+  [],
 )
 
 export async function getNavTree(): Promise<NavNode[]> {
@@ -20,15 +21,17 @@ export async function getNavTree(): Promise<NavNode[]> {
 
 export const getVehicles = cmsCache('vehicles', () =>
   db.select().from(vehicles).orderBy(asc(vehicles.sortOrder), desc(vehicles.debutYear)),
+  [],
 )
 
 export const getVehicle = cmsCache('vehicle', async (slug: string) => {
   const [row] = await db.select().from(vehicles).where(eq(vehicles.slug, slug)).limit(1)
   return row ?? null
-})
+}, null)
 
 export const getProjects = cmsCache('projects', () =>
   db.select().from(projects).orderBy(asc(projects.sortOrder), desc(projects.period)),
+  [],
 )
 
 export const getPublishedPosts = cmsCache('published-posts', (limit?: number) => {
@@ -38,7 +41,7 @@ export const getPublishedPosts = cmsCache('published-posts', (limit?: number) =>
     .where(eq(posts.published, true))
     .orderBy(desc(posts.publishedAt), desc(posts.id))
   return limit ? q.limit(limit) : q
-})
+}, [])
 
 export const getPublishedPost = cmsCache('published-post', async (slug: string) => {
   const [row] = await db
@@ -47,4 +50,4 @@ export const getPublishedPost = cmsCache('published-post', async (slug: string) 
     .where(and(eq(posts.slug, slug), eq(posts.published, true)))
     .limit(1)
   return row ?? null
-})
+}, null)

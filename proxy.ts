@@ -1,33 +1,31 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { panelCsp, publicCsp } from '@/lib/csp'
+
+/** Ścieżka panelu CMS (jak ADMIN_PATH w lib/admin.ts, którego proxy nie importuje: auth i baza). */
+const PANEL_PATH = '/admin'
+
+const isDev = process.env.NODE_ENV === 'development'
+const PUBLIC_CSP = publicCsp(isDev)
 
 /**
- * Nonce CSP. Next.js odczytuje nonce z nagłówka Content-Security-Policy i sam
- * dodaje go do skryptów frameworka oraz inline'owych stylów, więc nie używamy
- * 'unsafe-inline' dla skryptów. style-src-attr pozostaje 'unsafe-inline', bo
- * atrybuty style nie przyjmują nonce.
+ * CSP (szczegóły w lib/csp.ts). Strona publiczna dostaje stałą politykę bez nonce, więc
+ * może być serwowana z cache (ISR). Panel dostaje nonce per żądanie.
  */
 export function proxy(request: NextRequest) {
-  const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
-  const isDev = process.env.NODE_ENV === 'development'
-  const csp = [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ''}`,
-    `style-src 'self' 'nonce-${nonce}'`,
-    "style-src-attr 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "font-src 'self' data:",
-    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://maps.google.com https://www.google.com",
-    `connect-src 'self'${isDev ? ' ws: wss:' : ''}`,
-    "frame-ancestors 'self'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "object-src 'none'",
-    ...(isDev ? [] : ['upgrade-insecure-requests']),
-  ].join('; ')
+  const { pathname } = request.nextUrl
+  const isPanel = pathname === PANEL_PATH || pathname.startsWith(`${PANEL_PATH}/`)
 
+  if (!isPanel) {
+    // Bez nagłówka CSP w żądaniu Next.js nie szuka nonce, a strona zostaje statyczna.
+    const response = NextResponse.next()
+    response.headers.set('Content-Security-Policy', PUBLIC_CSP)
+    return response
+  }
+
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
+  const csp = panelCsp(nonce, isDev)
   const requestHeaders = new Headers(request.headers)
-  requestHeaders.set('x-nonce', nonce)
   requestHeaders.set('Content-Security-Policy', csp)
 
   const response = NextResponse.next({ request: { headers: requestHeaders } })

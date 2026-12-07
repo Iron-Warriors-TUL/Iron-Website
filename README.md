@@ -142,7 +142,7 @@ corepack pnpm test
 corepack pnpm build
 ```
 
-> Strony publiczne są renderowane dynamicznie (nonce CSP), ale dane z bazy trafiają do cache danych Next.js (`lib/cms-cache.ts`). Panel CMS unieważnia ten cache po każdym zapisie, a dodatkowo odświeża się on sam co 5 minut.
+> Strony publiczne są statyczne (ISR): gotowy HTML i dane z bazy trafiają do cache Next.js (`lib/cms-cache.ts`). Panel CMS unieważnia go po każdym zapisie, a dodatkowo odświeża się on sam co 5 minut. CSP strony publicznej jest stała (bez nonce), panel dostaje nonce per żądanie (`lib/csp.ts`, `proxy.ts`). Build w Dockerze nie łączy się z bazą: strony powstają przy pierwszym żądaniu (`scripts/drop-build-prerender.mjs`).
 
 ---
 

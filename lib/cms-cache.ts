@@ -1,12 +1,15 @@
 import 'server-only'
 import { unstable_cache, updateTag } from 'next/cache'
+import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 
 /** Tag wszystkich danych strony publicznej pobieranych z bazy (treści, menu, bolidy, wpisy, projekty). */
 export const CMS_TAG = 'cms'
 
 /**
- * Siatka bezpieczeństwa: dane odświeżają się same po 5 minutach, nawet gdy baza zmieni się
- * poza panelem (np. ręczne SQL, skrypt seed). Zmiany z panelu są widoczne od razu (updateTag).
+ * Siatka bezpieczeństwa: dane i gotowe strony publiczne (ISR) odświeżają się same po
+ * 5 minutach, nawet gdy baza zmieni się poza panelem (np. ręczne SQL, skrypt seed).
+ * Zmiany z panelu są widoczne od razu (updateTag unieważnia dane i strony z tagiem CMS_TAG).
+ * Ta sama wartość jest w `revalidate` w app/(site)/layout.tsx.
  */
 const REVALIDATE_SECONDS = 300
 
@@ -26,11 +29,25 @@ function reviveDates<T>(value: T): T {
 }
 
 /**
- * Opakowuje zapytanie do bazy w trwały cache danych Next.js. Strony są renderowane
- * dynamicznie (nonce CSP), ale dzięki temu render nie odpytuje PostgreSQL przy każdej
- * odsłonie. Klucz cache tworzą `key` i argumenty funkcji.
+ * Build obrazu Dockera nie ma dostępu do bazy (Dockerfile ustawia IW_BUILD_WITHOUT_DB=1).
+ * Wtedy zapytania zwracają wartość zastępczą, żeby prerender stron się udał, a
+ * scripts/drop-build-prerender.mjs usuwa tak wygenerowane strony z wyniku buildu:
+ * każda powstaje od nowa, z prawdziwymi danymi, przy pierwszym żądaniu.
  */
-export function cmsCache<A extends unknown[], R>(key: string, query: (...args: A) => Promise<R>) {
+const buildWithoutDb =
+  process.env.IW_BUILD_WITHOUT_DB === '1' && process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD
+
+/**
+ * Opakowuje zapytanie do bazy w trwały cache danych Next.js. Strony publiczne są
+ * statyczne (ISR) i oznaczone tagiem CMS_TAG, więc zapis w panelu odświeża i dane, i HTML.
+ * Klucz cache tworzą `key` i argumenty funkcji. `buildFallback` – wynik przy buildzie bez bazy.
+ */
+export function cmsCache<A extends unknown[], R>(
+  key: string,
+  query: (...args: A) => Promise<R>,
+  buildFallback: R,
+) {
+  if (buildWithoutDb) return async (..._args: A): Promise<R> => buildFallback
   const cached = unstable_cache(query, ['cms', key], { tags: [CMS_TAG], revalidate: REVALIDATE_SECONDS })
   return async (...args: A): Promise<R> => reviveDates(await cached(...args))
 }

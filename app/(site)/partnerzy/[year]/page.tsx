@@ -6,6 +6,12 @@ import { getContent } from '@/lib/content'
 
 type Props = { params: Promise<{ year: string }> }
 
+// Bez listy ścieżek przy buildzie (build nie łączy się z bazą): każda strona powstaje
+// przy pierwszym wejściu i trafia do cache (ISR), jak pozostałe strony publiczne.
+export async function generateStaticParams() {
+  return []
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { year } = await params
   return { title: `Partnerzy ${year}` }
