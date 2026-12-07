@@ -19,11 +19,24 @@ RUN pnpm build
 
 FROM base AS runner
 # Postery filmów w tle (lib/video-poster.ts): ffmpeg wycina pierwszą klatkę, yt-dlp podaje
-# adres strumienia YouTube. yt-dlp pobieramy w najnowszej wersji przy każdym budowaniu
-# obrazu, bo YouTube często zmienia API – po problemach z posterami wystarczy przebudować obraz.
-RUN apk add --no-cache ffmpeg \
-    && wget -q -O /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_musllinux \
-    && chmod +x /usr/local/bin/yt-dlp
+# adres strumienia YouTube. Wersja yt-dlp jest przypięta, a plik sprawdzany sumą SHA-256,
+# żeby podmieniony plik z sieci nigdy nie trafił do obrazu. YouTube często zmienia API:
+# przy problemach z posterami podbij YTDLP_VERSION i sumy (plik SHA2-256SUMS z wydania
+# na https://github.com/yt-dlp/yt-dlp/releases) i przebuduj obraz.
+ARG TARGETARCH
+ARG YTDLP_VERSION=2026.12.06
+ARG YTDLP_SHA256_AMD64=de21a46c4d117fcf3f5385772a25e906923718a0d9540a5826abb8c77eeead80
+ARG YTDLP_SHA256_ARM64=cec99908fc61561d909a8b36fba78c089eb95594ffb23d58778378526e76ff47
+RUN set -eu; \
+    case "${TARGETARCH:-amd64}" in \
+      amd64) asset=yt-dlp_musllinux; sum="$YTDLP_SHA256_AMD64" ;; \
+      arm64) asset=yt-dlp_musllinux_aarch64; sum="$YTDLP_SHA256_ARM64" ;; \
+      *) echo "Nieobsługiwana architektura: $TARGETARCH" >&2; exit 1 ;; \
+    esac; \
+    apk add --no-cache ffmpeg; \
+    wget -q -O /usr/local/bin/yt-dlp "https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/${asset}"; \
+    echo "${sum}  /usr/local/bin/yt-dlp" | sha256sum -c -; \
+    chmod +x /usr/local/bin/yt-dlp
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \

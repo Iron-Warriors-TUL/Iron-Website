@@ -73,7 +73,7 @@ W realnych warunkach poprawa będzie większa, bo odtwarzacz YouTube to ok. 1–
 
 - **Trwały wolumen `iw-app-cache`** (docker-compose.yml) zamiast `tmpfs`. Zoptymalizowane obrazy,
   cache danych i klatki filmów przetrwają restart kontenera. Wcześniej każdy obraz był generowany od nowa.
-- **Dockerfile** instaluje `ffmpeg` i najnowszy `yt-dlp` potrzebne do posterów filmów.
+- **Dockerfile** instaluje `ffmpeg` i przypiętą wersję `yt-dlp` (sprawdzaną sumą SHA-256) potrzebne do posterów filmów.
 - **MAINTENANCE.md** zawiera konfigurację proxy: kompresję i cache plików statycznych dla nginx/Caddy.
 - **Ekran ładowania celowo bez zmian.**
 
@@ -97,7 +97,7 @@ W realnych warunkach poprawa będzie większa, bo odtwarzacz YouTube to ok. 1–
   `pnpm build` + `pnpm start`, typecheck, lint i testy (89/89).
 - **YouTube może blokować yt-dlp na serwerach** w centrach danych albo zmienić API. Wtedy poster
   z klatki się nie utworzy i zostanie „Obraz zastępczy” z panelu, a strona działa dalej. Kolejna próba
-  nastąpi po godzinie. Pomaga przebudowanie obrazu, bo pobiera on wtedy nowy yt-dlp. Obraz pobiera
-  yt-dlp z GitHuba przy budowaniu (wersja dla procesorów x86_64).
+  nastąpi po godzinie. Pomaga nowsza wersja yt-dlp: podbij `YTDLP_VERSION` i sumy SHA-256 w Dockerfile
+  (plik `SHA2-256SUMS` z wydania na GitHubie) i przebuduj obraz. Obsługiwane są procesory x86_64 i arm64.
 - **Funkcję posterów można wyłączyć** zmienną `VIDEO_POSTERS=off`. Poza Dockerem ścieżki do narzędzi
   podaje się w `YTDLP_PATH` i `FFMPEG_PATH` (zob. SETUP.md).
