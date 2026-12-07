@@ -149,13 +149,13 @@ const vehicles = [
 const projImgs = {
   fers: '/images/FERS_RP_UE_RGB-1-scaled-rr2jk3frr6agsq30ibchu761hbht1gf643ekp3od8g.png',
   znaki: '/images/znaki_strona_www-q8wsp3xqs0em356baxgmhsgv9uybgyrfxx5edqh4ow.png',
-  skn: '/images/mein_studenckie_kola_naukowe_tworza_innowacje_logo-q8wspiz5tcz78wkgv3ynloo8s0w6w4f5bzl625utxc.png',
+  skn: '/images/skn-tworza-innowacje-ciemne.png',
   fundacja: '/images/logo-fundacja-politechniki-lodzkiej-1000px-q4q1kihv2okpyckxebk80e6tfhbojn7y5k1k4lauww.png',
-  rada: '/images/SSPL-stare-logo-rr4nmp5pr58d0u3xzlanyme86r9menhiyx7rul4em8.png',
-  lodz2025: '/images/Lodz-Akademicka-2025-kolor-rr48qubzm9oobmgy0gqb0cd8ryfnah6aaohrotn3sw.png',
-  lodz2024: '/images/2024.png',
-  lodz2023: '/images/2023-rr4a6fp2qwb9l3j0qrl3vbo2lc4xsdzw21l7zl569s.png',
-  lodz2022: '/images/2022-rr4a50xshuds65kqz5n94oh6ij348qedv2d02n8fls.png',
+  rada: '/images/samorzad-pl-logo-przezroczyste.png',
+  lodz2025: '/images/lodz-akademicka-2025-przezroczyste.png',
+  lodz2024: '/images/lodz-akademicka-2024-przezroczyste.png',
+  lodz2023: '/images/lodz-akademicka-2023-przezroczyste.png',
+  lodz2022: '/images/lodz-akademicka-2022-przezroczyste.png',
 }
 
 const hMnisw = 'Dofinansowanie ze środków Budżetu Państwa'
