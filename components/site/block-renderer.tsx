@@ -155,9 +155,10 @@ const partnerHeightClasses: Record<PartnerGroup['height'], string> = {
 function PartnerLogo({ partner, height }: { partner: Partner; height: PartnerGroup['height'] }) {
   const external = partner.href.startsWith('http')
   return (
+    // Bez linku (puste pole „Link” w katalogu) zostaje <a> bez href: logo bez odnośnika.
     <a
       data-reveal
-      href={partner.href}
+      href={partner.href || undefined}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       title={partner.name}
@@ -193,9 +194,9 @@ function PlainPartnerLogo({ partner }: { partner: Partner }) {
   return (
     <a
       data-reveal
-      href={partner.href}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={partner.href || undefined}
+      target={partner.href ? '_blank' : undefined}
+      rel={partner.href ? 'noopener noreferrer' : undefined}
       title={partner.name}
       className="flex h-[140px] items-center justify-center px-3 transition-transform duration-300 hover:scale-110"
     >

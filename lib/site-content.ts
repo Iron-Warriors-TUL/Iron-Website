@@ -627,11 +627,11 @@ const mnisw = p('MEN', '/images/01_znak_siatka_podstawowy_kolor_biale_tlo-1024x3
 const fundacja = p('Fundacja PŁ', '/images/logo-fundacja-politechniki-lodzkiej-1000px-768x191.png', 'https://fundacja.p.lodz.pl/')
 const easy = p('Easy Composites', '/images/partner-easy-composites.jpg', 'https://www.easycomposites.eu/')
 const lodzKreuje = p('Łódź Kreuje', '/images/logo-lodz-kreuje.png', 'https://lodz.pl/')
-const mlodzi = p('Młodzi w Łodzi', '/images/logo-mlodzi-w-lodzi.png', 'https://mlodziwlodzi.pl/')
+const mlodzi = p('Młodzi w Łodzi', '/images/partner-mlodzi-w-lodzi.png', 'https://mlodziwlodzi.pl/')
 const opus = p('Centrum Opus', '/images/logo-centrum-opus.png', 'https://centrumopus.pl/')
-const igus = p('igus', '/images/partner-pl.png', 'https://www.igus.pl/')
-const strefa = p('Strefa Drukarek', '/images/partner-arpaprint.png', 'https://strefadrukarek.pl/')
-const oiz = p('OiZ PŁ', '/images/partner-oiz.webp', 'https://woiz.p.lodz.pl/')
+const igus = p('igus', '/images/partner-igus.png', 'https://www.igus.pl/')
+const strefa = p('Strefa Drukarek', '/images/partner-strefa-drukarek.png', 'https://strefadrukarek.pl/')
+const oiz = p('OiZ PŁ', '/images/partner-oiz-pl.png', 'https://woiz.p.lodz.pl/')
 const chemia = p('WCh PŁ', '/images/partner-chemia.webp', 'https://chemia.p.lodz.pl/')
 const wipos = p('WIPoS PŁ', '/images/partner-wipos.webp', 'https://wipos.p.lodz.pl/')
 const cti = p('CTI PŁ', '/images/cti2.png', 'https://cti.p.lodz.pl/')
@@ -654,7 +654,7 @@ export const partners: PartnerYear[] = [
       },
       {
         title: 'Rabatów udzielili nam',
-        groups: [{ columns: 4, height: 240, items: [easy, p('Nordynski Rent Car', '/images/partner-nordynski.png', 'https://nordynski-rent.pl/')] }],
+        groups: [{ columns: 4, height: 240, items: [easy, p('Nordynski Rent Car', '/images/partner-nordynski.png', '')] }],
       },
       {
         title: 'Jednostki PŁ, które udzieliły nam wsparcia',
@@ -724,7 +724,7 @@ export const partners: PartnerYear[] = [
           igus, p('EBMIA', '/images/logo-ebmia-1000px-768x253.png', 'https://ebmia.eu/'), strefa,
           p('MEiN', '/images/logo-ministerstwo-edukacji-i-nauki-1000px-rgb-768x253.png', 'https://www.gov.pl/web/edukacja-i-nauka'),
           p('Pafana', '/images/logo-pafana-1000px-768x232.png', 'https://pafana.pl/'),
-          p('Tor Łódź', '/images/partner-tbp.png', 'https://tor-lodz.pl/'), msGroup, arpaprint,
+          p('Tor Łódź', '/images/partner-tor-lodz.png', 'https://tor-lodz.pl/'), msGroup, arpaprint,
         ],
       }],
     }],
@@ -741,7 +741,7 @@ export const partners: PartnerYear[] = [
         items: [
           veolia, tbp, pl, mechaniczny, imp, fundacja, mlodzi, opus, lodzKreuje,
           p('MEiN', '/images/logo-ministerstwo-edukacji-i-nauki-1000px-rgb-768x253.png', 'https://www.gov.pl/web/edukacja-i-nauka'),
-          igus, strefa, p('Tor Łódź', '/images/partner-tbp.png', 'https://tor-lodz.pl/'), arpaprint,
+          igus, strefa, p('Tor Łódź', '/images/partner-tor-lodz.png', 'https://tor-lodz.pl/'), arpaprint,
           p('EBMIA', '/images/logo-ebmia-1000px-768x253.png', 'https://tor-lodz.pl/'),
           p('MS Group', '/images/partner-ms-group.png', 'https://tor-lodz.pl/'),
         ],
