@@ -101,9 +101,11 @@ export function SplashScreen() {
       if (isPageNavigation(event)) show()
     }
     const onPopState = () => {
+      // Chrome wysyła popstate także przy skoku do kotwicy (#dział) na tej samej stronie.
+      // Ta sama ścieżka = brak nowej podstrony, więc bez ekranu ładowania. Gdy router
+      // zdążył już wyrenderować poprzednią podstronę, ekran pokaże onRouteRendered.
+      if (window.location.pathname === renderedPath.current) return
       show()
-      // Router mógł już wyrenderować poprzednią podstronę przed tym zdarzeniem.
-      if (window.location.pathname === renderedPath.current) hideWhenReady(waitForMedia(MAX_VISIBLE_MS))
     }
     controller.current = {
       onRouteRendered: () => {

@@ -79,33 +79,63 @@ function TeamCard({ member }: { member: Member }) {
   )
 }
 
-function TeamRow({ section }: { section: TeamSection }) {
+function TeamRow({ section, first }: { section: TeamSection; first: boolean }) {
   return (
-    <section
-      id={section.id}
-      className={`relative isolate scroll-mt-[150px] overflow-hidden ${section.background ? 'min-h-[300px] py-12' : 'py-8'}`}
-    >
-      {section.background && (
+    <div className={cn('mx-auto w-full px-[10px] max-[767px]:px-4', !first && 'mt-10')} style={{ maxWidth: section.maxWidth ?? 1210 }}>
+      {section.title && (
+        <h2 data-reveal className="mb-9 text-center text-[29px] font-extralight leading-[1.2] text-heading md:text-[39px]">
+          {section.title}
+        </h2>
+      )}
+      <div className={`grid gap-x-5 gap-y-10 ${teamColumnClasses[section.columns]}`}>
+        {Array.from({ length: section.offset ?? 0 }, (_, index) => (
+          <div key={`offset-${index}`} aria-hidden="true" className="hidden min-[768px]:block" />
+        ))}
+        {section.members.map((member, index) => (
+          <TeamCard key={`${member.name}-${index}`} member={member} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Dział zespołu: wiersz z tytułem i kolejne wiersze bez tytułu (dalsi członkowie działu). */
+type TeamGroup = { id?: string; background: string; overlay?: string; rows: TeamSection[] }
+
+/**
+ * Łączy wiersze sekcji w działy: nowy dział zaczyna wiersz z tytułem albo id, a wiersze
+ * bez nich należą do poprzedniego. Dzięki temu tło jest jedno na cały dział, zamiast
+ * powtarzać się (i urywać) w każdym wierszu.
+ */
+function groupTeamRows(rows: TeamSection[]): TeamGroup[] {
+  const groups: TeamGroup[] = []
+  for (const row of rows) {
+    const current = groups.at(-1)
+    if (!current || row.title || row.id) {
+      groups.push({ id: row.id, background: row.background ?? '', overlay: row.overlay, rows: [row] })
+    } else {
+      current.rows.push(row)
+      if (!current.background && row.background) {
+        current.background = row.background
+        current.overlay = row.overlay
+      }
+    }
+  }
+  return groups
+}
+
+function TeamGroupSection({ group }: { group: TeamGroup }) {
+  return (
+    <section id={group.id} className={cn('relative isolate scroll-mt-[150px] overflow-hidden', group.background ? 'py-14' : 'py-10')}>
+      {group.background && (
         <>
-          <FillImage src={section.background} alt="" sizes="100vw" zIndex={-10} />
-          <div className="absolute inset-0 -z-10" style={{ backgroundColor: section.overlay ?? '#ffffffde' }} />
+          <FillImage src={group.background} alt="" sizes="100vw" zIndex={-10} />
+          <div className="absolute inset-0 -z-10" style={{ backgroundColor: group.overlay || '#ffffffde' }} />
         </>
       )}
-      <div className="mx-auto w-full px-[10px] max-[767px]:px-4" style={{ maxWidth: section.maxWidth ?? 1210 }}>
-        {section.title && (
-          <h2 data-reveal className="mb-9 text-center text-[29px] font-extralight leading-[1.2] text-heading md:text-[39px]">
-            {section.title}
-          </h2>
-        )}
-        <div className={`grid gap-x-5 gap-y-10 ${teamColumnClasses[section.columns]}`}>
-          {Array.from({ length: section.offset ?? 0 }, (_, index) => (
-            <div key={`offset-${index}`} aria-hidden="true" className="hidden min-[768px]:block" />
-          ))}
-          {section.members.map((member, index) => (
-            <TeamCard key={`${member.name}-${index}`} member={member} />
-          ))}
-        </div>
-      </div>
+      {group.rows.map((row, index) => (
+        <TeamRow key={`${row.title ?? 'row'}-${index}`} section={row} first={index === 0} />
+      ))}
     </section>
   )
 }
@@ -1186,10 +1216,10 @@ async function TeamSeasonBlock({ block, priority = false }: { block: Block; prio
 
   return (
     <div className="flex flex-col">
-      <section className="relative isolate min-h-[500px] overflow-hidden">
+      <section className="relative isolate overflow-hidden">
         {background && <FillImage src={background} alt="" priority={priority} sizes="100vw" zIndex={-10} />}
         <div className="absolute inset-0 -z-10" style={{ backgroundColor: overlay }} />
-        <div className="mx-auto w-full max-w-[1210px] px-4 pb-[70px] pt-[170px] text-center min-[1200px]:pt-[210px]">
+        <div className="mx-auto w-full max-w-[1210px] px-4 pb-[50px] pt-[50px] text-center md:pt-[70px]">
           <h1 data-reveal className="text-[42px] font-semibold uppercase leading-[1.2] text-heading md:text-[59px]">
             Zespół
           </h1>
@@ -1201,9 +1231,9 @@ async function TeamSeasonBlock({ block, priority = false }: { block: Block; prio
       </section>
 
       <div className="bg-white">
-        {rows.map((section, index) => (
-          <div key={`${section.title ?? 'section'}-${index}`}>
-            <TeamRow section={section} />
+        {groupTeamRows(rows).map((group, index) => (
+          <div key={`${group.id ?? group.rows[0]?.title ?? 'group'}-${index}`}>
+            <TeamGroupSection group={group} />
             {index === 0 && jumps.length > 0 && (
               <div className="mx-auto flex max-w-[1210px] flex-wrap justify-center gap-3 px-4 py-8">
                 {jumps.map((jump) => (

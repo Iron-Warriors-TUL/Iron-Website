@@ -61,6 +61,8 @@ const elecBg = '/images/20221006-211817_resize.jpg'
 const marketingBg = '/images/20230522-170809_resize_2.jpg'
 const itBg = '/images/eco-arrow-2-electric-5.jpg'
 const oldMechBg = '/images/rsz_dscn0772.jpg'
+/** Zdjęcie całego zespołu jako tło sekcji „Leaderzy” (wcześniej była bez tła). */
+const leadersBg = '/images/team-3.jpg'
 
 const modernDrivers = [
   person('Łukasz Barszczak', undefined, 'Kierowca-Barszczak-Lukasz-1.jpg', true),
@@ -85,7 +87,7 @@ export const teams: TeamYear[] = [
     ],
     sections: [
       {
-        title: 'Leaderzy', columns: 6, maxWidth: 1400, members: [
+        title: 'Leaderzy', background: leadersBg, columns: 6, maxWidth: 1400, members: [
           person('Krzysztof Sobczyk', 'Team Leader', 'Sobczyk-Krzysztof-2.jpg'),
           person('Aleksandra Woźniak', 'Działy Mechaniczny i Marketingu', 'Wozniak-Aleksandra.jpg'),
           person('Michał Szczotka', 'Projekt Eco Arrow 3', 'Szczotka-Michal.jpg'),
@@ -235,7 +237,7 @@ export const teams: TeamYear[] = [
     ],
     sections: [
       {
-        title: 'Leaderzy', columns: 6, maxWidth: 1400, members: [
+        title: 'Leaderzy', background: leadersBg, columns: 6, maxWidth: 1400, members: [
           person('Krzysztof Sobczyk', 'Team Leader', 'Sobczyk-Krzysztof-2.jpg'),
           person('Aleksandra Woźniak', 'Działy Mechaniczny i Marketingu', 'Wozniak-Aleksandra.jpg'),
           person('Radosław Michalski', 'Projekt Eco Arrow 3', 'Michalski-Radoslaw.jpg'),
@@ -373,7 +375,7 @@ export const teams: TeamYear[] = [
     ],
     sections: [
       {
-        title: 'Leaderzy', columns: 5, maxWidth: 1400, members: [
+        title: 'Leaderzy', background: leadersBg, columns: 5, maxWidth: 1400, members: [
           person('Krzysztof Sobczyk', 'Team Leader', 'Sobczyk-Krzysztof-2.jpg'),
           person('Kamil Skonieczny', 'Koordynator Działu Mechanicznego', 'Skonieczny-Kamil-2.jpg'),
           person('Dominik Gasper', 'Koordynator Działu Elektrycznego', 'Gasper-Dominik.jpg'),
@@ -506,7 +508,7 @@ export const teams: TeamYear[] = [
     ],
     sections: [
       {
-        title: 'Leaderzy', columns: 4, maxWidth: 1063, members: [
+        title: 'Leaderzy', background: leadersBg, columns: 4, maxWidth: 1063, members: [
           person('Krzysztof Sobczyk', 'Team Leader', 'IMG_2020-2.jpg'),
           person('Aleksandra Woźniak', 'Koordynator Działu Mechanicznego', 'IMG_2435_1_1.jpg'),
           person('Ivan Iziumov', 'Koordynator Działu Elektrycznego', 'IMG_1882.jpg'),
@@ -514,7 +516,7 @@ export const teams: TeamYear[] = [
         ],
       },
       {
-        id: 'zespolKierowcy', title: 'Kierowcy', columns: 5, offset: 1, members: [
+        id: 'zespolKierowcy', title: 'Kierowcy', background: driversBg, columns: 5, offset: 1, members: [
           placeholder('Łukasz Barszczak'),
           person('Aleksandra Woźniak', undefined, 'IMG_2435_1_1.jpg'),
           placeholder('Kalina Stanik'),
@@ -551,7 +553,7 @@ export const teams: TeamYear[] = [
         ],
       },
       {
-        id: 'zespolElektryczny', title: 'Dział Elektryczny', columns: 1, members: [
+        id: 'zespolElektryczny', title: 'Dział Elektryczny', background: elecBg, columns: 1, members: [
           person('Ivan Iziumov', 'Koordynator Działu Elektrycznego', 'IMG_1882-150x150.jpg'),
         ],
       },
@@ -572,7 +574,7 @@ export const teams: TeamYear[] = [
         ],
       },
       {
-        id: 'zespolMarketingu', title: 'Dział Marketingu', columns: 1, members: [
+        id: 'zespolMarketingu', title: 'Dział Marketingu', background: marketingBg, columns: 1, members: [
           person('Tomasz Woźniak', 'Koordynator Działu Marketingu', '20230323-164611-3-150x150.jpg'),
         ],
       },
