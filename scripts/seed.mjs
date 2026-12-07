@@ -69,8 +69,8 @@ const vehicles = [
       ['Moc silnika', '1.6', 'KM'], ['Moment obrotowy', '1.3', 'Nm'], ['Prędkość maksymalna', '50', 'km/h'], ['Waga bolidu', '46', 'kg'],
     ],
     achievements: [
-      ['Shell Eco-marathon Europe 2026', 'Kamień Śląski, Polska', '13. miejsce – 674 km/l kategoria Prototype ICE', 'pl'],
-      ['Shell Eco-marathon Europe 2025', 'Kamień Śląski, Polska', 'Pomyślne przejście kontroli technicznej kategoria Prototype ICE', 'pl'],
+      ['Shell Eco-marathon Europe & Africa 2026', 'Kamień Śląski, Polska', '13. miejsce – 674 km/l kategoria Prototype ICE', 'pl'],
+      ['Shell Eco-marathon Europe & Africa 2025', 'Kamień Śląski, Polska', 'Pomyślne przejście kontroli technicznej kategoria Prototype ICE', 'pl'],
       ['Shell Eco-marathon Europe & Africa 2024', 'Nogaro, Francja', '15. miejsce – 482 km/l (558 km/l przed uwzględnieniem zużytej energii elektrycznej) kategoria Prototype ICE', 'fr'],
       ['Shell Eco-marathon Europe & Africa 2023', 'Nogaro, Francja', 'Pomyślne przejście kontroli technicznej kategoria Prototype ICE', 'fr'],
       ['Shell Eco-marathon Europe & Africa 2022', 'Nogaro, Francja', 'Pomyślne przejście kontroli technicznej kategoria Prototype ICE', 'fr'],

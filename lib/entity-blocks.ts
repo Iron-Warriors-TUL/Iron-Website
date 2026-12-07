@@ -67,7 +67,9 @@ export function vehicleBlocks(vehicle: VehicleLike, gallery: string[] = []): Blo
   if (vehicle.stats.length > 0) {
     blocks.push(block('stats', 'vehicle-stats', { heading: '', subheading: '', items: vehicle.stats }))
   }
-  if (vehicle.bestResult) {
+  // Najlepszy wynik stoi w jednej linii z nagłówkiem „Osiągnięcia”. Osobny blok liczb
+  // tylko wtedy, gdy bolid nie ma osiągnięć.
+  if (vehicle.bestResult && vehicle.achievements.length === 0) {
     blocks.push(
       block('stats', 'vehicle-best-result', {
         heading: '',
@@ -81,6 +83,7 @@ export function vehicleBlocks(vehicle: VehicleLike, gallery: string[] = []): Blo
     blocks.push(
       block('achievements', 'vehicle-achievements', {
         heading: 'Osiągnięcia',
+        bestResult: vehicle.bestResult ?? '',
         items: vehicle.achievements.map((achievement) => ({
           title: achievement.title,
           location: achievement.location,

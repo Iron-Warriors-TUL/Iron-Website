@@ -32,17 +32,23 @@ describe('entity blocks', () => {
       'specs',
       'gallery',
       'stats',
-      'stats',
       'divider',
       'achievements',
       'quote',
     ])
+    // Najlepszy wynik stoi w jednej linii z nagłówkiem osiągnięć, a nie w osobnym bloku.
+    assert.equal(blocks.find((block) => block.type === 'achievements')?.bestResult, '837 km/l')
     assert.deepEqual(blocks.at(-1), {
       id: 'vehicle-goal',
       type: 'quote',
       text: 'Pobić rekord',
       author: '',
     })
+  })
+
+  it('bez osiągnięć pokazuje najlepszy wynik jako osobny blok liczb', () => {
+    const blocks = parseBlocks(vehicleBlocks({ description: '', goal: '', bestResult: '150 km/l', specs: [], stats: [], achievements: [] }))
+    assert.deepEqual(types(blocks), ['stats'])
   })
 
   it('buduje wpis projektu z obrazów, nagłówka, tabeli i opisu', () => {

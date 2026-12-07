@@ -23,7 +23,7 @@ export function CountryFlag({ code }: { code?: string }) {
         width={133}
         height={100}
         sizes="133px"
-        className="h-[100px] w-[133px] object-contain"
+        className="h-[100px] w-[133px] rounded-[2px] object-contain shadow-[0_0_0_1px_rgba(0,0,0,0.12),0_1px_3px_rgba(0,0,0,0.08)]"
       />
     </div>
   )

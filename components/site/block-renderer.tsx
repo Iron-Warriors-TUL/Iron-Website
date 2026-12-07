@@ -7,6 +7,7 @@ import { getPublishedPosts, getVehicles } from '@/lib/data'
 import type { Member, Partner, PartnerGroup, PartnerYear, TeamSection } from '@/lib/site-content'
 import { cn } from '@/lib/utils'
 import { Gallery, JoinCta, OrangeLink, Paragraphs, StatGrid } from './section'
+import { AnimatedNumber } from './animated-number'
 import { CountryFlag } from './country-flag'
 import { FixedImage, FillImage } from './smart-image'
 import { MapEmbed } from './map-embed'
@@ -759,9 +760,31 @@ function AchievementsBlock({ block }: { block: Block }) {
   const items = blockAchievements(block, 'items')
   if (items.length === 0) return null
   const heading = blockStr(block, 'heading')
+  const bestResult = blockStr(block, 'bestResult')
   return (
     <Container className="py-8">
-      {heading && <h2 className="mb-8 text-center text-[29px] font-extralight text-heading md:text-[39px]">{heading}</h2>}
+      {(heading || bestResult) && (
+        // Nagłówek na środku, najlepszy wynik po prawej w tej samej linii (na telefonie pod nagłówkiem).
+        <div className="mb-10 grid items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+          <div aria-hidden="true" className="hidden md:block" />
+          {heading ? (
+            <h2 className="text-center text-[29px] font-extralight text-heading md:text-[39px]">{heading}</h2>
+          ) : (
+            <div aria-hidden="true" />
+          )}
+          {bestResult && (
+            <div
+              data-reveal
+              className="flex flex-col items-center justify-self-center rounded-[10px] border border-black/10 bg-white/80 px-6 py-3 text-center shadow-sm md:items-end md:justify-self-end md:text-right"
+            >
+              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#868990]">Najlepszy wynik</p>
+              <p className="font-heading text-[32px] font-semibold leading-[1.15] text-primary md:text-[38px]">
+                <AnimatedNumber value={bestResult} />
+              </p>
+            </div>
+          )}
+        </div>
+      )}
       <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((achievement, index) => (
           <article key={`${achievement.title}-${index}`} data-reveal className="flex flex-col items-center gap-3 text-center">
@@ -1022,9 +1045,6 @@ async function VehicleListBlock({ block, priority = false }: { block: Block; pri
               className="flex flex-col gap-10 border-b border-black pb-[15px] md:flex-row md:items-center md:gap-[30px]"
             >
               <div className="order-2 flex w-full flex-col md:order-1 md:w-1/2">
-                <h2 className="mb-3 hidden text-right text-[39px] font-thin leading-[39px] text-heading md:block">
-                  {vehicle.name}
-                </h2>
                 {showGalleries && (
                   <Gallery
                     images={galleries.get(vehicle.slug) ?? []}
@@ -1035,7 +1055,6 @@ async function VehicleListBlock({ block, priority = false }: { block: Block; pri
                     sizes="(min-width: 768px) 555px, 100vw"
                   />
                 )}
-                <h2 className="mt-3 text-center text-[29px] font-thin text-heading md:hidden">{vehicle.name}</h2>
               </div>
 
               <div className="order-1 flex w-full flex-col items-start gap-5 md:order-2 md:w-1/2">

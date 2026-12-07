@@ -35,7 +35,9 @@ export default async function VehiclePage({ params }: Props) {
 
   return (
     <>
-      <section className="bg-[#ffffffeb] pb-10 pt-[105px] max-[1024px]:pt-[calc(35px+10vw)]">
+      {/* Zdjęcie z nazwą przylega do nagłówka strony. Odstęp u góry zostaje tylko dla samego
+          tytułu tekstowego (stara strona zostawiała tu miejsce pod przezroczysty nagłówek). */}
+      <section className={`bg-[#ffffffeb] pb-10 ${v.imageUrl && heroAspect ? '' : 'pt-[60px]'}`}>
         <div className="w-full">
           {v.imageUrl && heroAspect ? (
             <FixedImage

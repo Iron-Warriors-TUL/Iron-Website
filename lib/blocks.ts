@@ -444,9 +444,13 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
     description: 'Karty z flagą, nazwą, miejscem i wynikiem.',
     fields: [
       { name: 'heading', label: 'Nagłówek (opcjonalnie)', type: 'text' },
+      {
+        name: 'bestResult', label: 'Najlepszy wynik (opcjonalnie)', type: 'text', placeholder: 'np. 716 km/l',
+        hint: 'Pokazywany w jednej linii z nagłówkiem, po prawej stronie.',
+      },
       { name: 'items', label: 'Osiągnięcia', type: 'achievements' },
     ],
-    defaults: () => ({ heading: '', items: [] }),
+    defaults: () => ({ heading: '', bestResult: '', items: [] }),
   },
   imageRow: {
     type: 'imageRow',
