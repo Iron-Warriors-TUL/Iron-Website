@@ -1,6 +1,8 @@
 import { FixedImage } from './smart-image'
+import { getT } from '@/lib/i18n/server'
+import type { UiText } from '@/lib/i18n/ui'
 
-const countryNames: Record<string, string> = {
+const countryNames: Record<string, UiText> = {
   pl: 'Polska',
   fr: 'Francja',
   gb: 'Wielka Brytania',
@@ -9,13 +11,14 @@ const countryNames: Record<string, string> = {
 }
 
 /** Flaga targetu: pole 133×100 px w wrapperze 168 px z ujemnymi marginesami widgetu. */
-export function CountryFlag({ code }: { code?: string }) {
+export async function CountryFlag({ code }: { code?: string }) {
   if (!code || !countryNames[code]) return null
+  const t = await getT()
 
   return (
     <div
       className="-my-[35px] flex h-[168px] w-full items-center justify-center text-center"
-      aria-label={countryNames[code]}
+      aria-label={t(countryNames[code])}
     >
       <FixedImage
         src={`/flags/${code}.svg`}

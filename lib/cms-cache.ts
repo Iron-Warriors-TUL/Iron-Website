@@ -1,5 +1,6 @@
 import 'server-only'
-import { unstable_cache, updateTag } from 'next/cache'
+import { revalidateTag, unstable_cache, updateTag } from 'next/cache'
+import { after } from 'next/server'
 import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 
 /** Tag wszystkich danych strony publicznej pobieranych z bazy (treści, menu, bolidy, wpisy, projekty). */
@@ -9,7 +10,7 @@ export const CMS_TAG = 'cms'
  * Siatka bezpieczeństwa: dane i gotowe strony publiczne (ISR) odświeżają się same po
  * 5 minutach, nawet gdy baza zmieni się poza panelem (np. ręczne SQL, skrypt seed).
  * Zmiany z panelu są widoczne od razu (updateTag unieważnia dane i strony z tagiem CMS_TAG).
- * Ta sama wartość jest w `revalidate` w app/(site)/layout.tsx.
+ * Ta sama wartość jest w `revalidate` w app/[lang]/layout.tsx.
  */
 const REVALIDATE_SECONDS = 300
 
@@ -55,4 +56,25 @@ export function cmsCache<A extends unknown[], R>(
 /** Wywoływane w akcjach panelu po każdej zmianie danych: następne żądanie czyta już z bazy. */
 export function invalidateCmsCache() {
   updateTag(CMS_TAG)
+  scheduleTranslations()
+}
+
+/**
+ * Po odesłaniu odpowiedzi tłumaczy nowe i zmienione teksty na pozostałe języki
+ * (lib/i18n/translate.ts), a potem odświeża strony, żeby pokazały tłumaczenia.
+ * Bez klucza usługi tłumaczeń nic nie robi.
+ */
+function scheduleTranslations() {
+  if (!process.env.DEEPL_API_KEY && !process.env.AZURE_TRANSLATOR_KEY) return
+  after(async () => {
+    try {
+      const { runTranslationSync } = await import('@/lib/i18n/translate')
+      const result = await runTranslationSync()
+      if (result.error) console.error('[i18n] tłumaczenie przerwane:', result.error)
+      const translated = Object.values(result.translated).reduce((sum, n) => sum + (n ?? 0), 0)
+      if (translated > 0) revalidateTag(CMS_TAG, 'max')
+    } catch (error) {
+      console.error('[i18n] błąd tłumaczenia', error)
+    }
+  })
 }

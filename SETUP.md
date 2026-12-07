@@ -247,7 +247,7 @@ corepack pnpm build     # 23 strony, WYMAGA bazy
 ## 12. Struktura (najważniejsze)
 
 ```
-app/(site)/                  strony publiczne (główna, bolidy, zespół, partnerzy, …)
+app/[lang]/                  strony publiczne w każdym języku (główna, bolidy, zespół, partnerzy, …)
 app/admin/(dash)/    panel CMS (tresc/, konta/, nawigacja, blog, bolidy, projekty, ustawienia)
 components/site/             navbar, stopka, galerie, film YouTube, obrazy
 components/admin/            formularze panelu

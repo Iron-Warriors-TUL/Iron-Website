@@ -22,6 +22,9 @@ const ACTION_LABELS: Record<string, string> = {
   'project.update': 'Edycja projektu',
   'project.delete': 'Usunięcie projektu',
   'upload.create': 'Dodanie pliku',
+  'translation.save': 'Poprawka tłumaczenia',
+  'translation.reset': 'Przywrócenie tłumaczenia automatycznego',
+  'translation.sync': 'Tłumaczenie automatyczne',
   'account.update': 'Zmiana konta',
   'account.create': 'Utworzenie konta',
   'account.delete': 'Usunięcie konta',
@@ -51,6 +54,11 @@ const DETAILS_LABELS: Record<string, string> = {
   roleChanged: 'zmiana roli',
   contentType: 'typ',
   bytes: 'rozmiar (B)',
+  locale: 'język',
+  source: 'tekst',
+  cleared: 'usunięto',
+  translated: 'przetłumaczono',
+  error: 'błąd',
 }
 
 type Row = {

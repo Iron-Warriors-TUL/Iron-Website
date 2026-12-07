@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react'
 import { FillImage } from './smart-image'
@@ -20,6 +21,7 @@ const arrowClass =
  * obrazami, więc nie potrzeba przeglądarki PDF ani dodatkowych bibliotek.
  */
 export function BrochureViewer({ pages, title }: BrochureViewerProps) {
+  const t = useT()
   const stripRef = useRef<HTMLOListElement>(null)
   const [zoomed, setZoomed] = useState<number | null>(null)
   const [edges, setEdges] = useState({ start: true, end: false })
@@ -85,11 +87,11 @@ export function BrochureViewer({ pages, title }: BrochureViewerProps) {
       </ol>
 
       <div className="mt-4 flex items-center justify-center gap-4">
-        <button type="button" onClick={() => scrollByPage(-1)} disabled={edges.start} aria-label="Poprzednia strona" className={arrowClass}>
+        <button type="button" onClick={() => scrollByPage(-1)} disabled={edges.start} aria-label={t('Poprzednia strona')} className={arrowClass}>
           <ChevronLeft className="size-6" aria-hidden="true" />
         </button>
-        <p className="text-sm text-[#868990]">Kliknij stronę, aby ją powiększyć</p>
-        <button type="button" onClick={() => scrollByPage(1)} disabled={edges.end} aria-label="Następna strona" className={arrowClass}>
+        <p className="text-sm text-[#868990]">{t('Kliknij stronę, aby ją powiększyć')}</p>
+        <button type="button" onClick={() => scrollByPage(1)} disabled={edges.end} aria-label={t('Następna strona')} className={arrowClass}>
           <ChevronRight className="size-6" aria-hidden="true" />
         </button>
       </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
@@ -136,6 +137,7 @@ export function SplashScreen() {
 
 /** Sam wygląd ekranu ładowania. Używany też przez app/loading.tsx podczas strumieniowania strony. */
 export function SplashView({ phase = 'shown' }: { phase?: Phase }) {
+  const t = useT()
   return (
     <div
       className="iw-splash fixed inset-0 z-[1000] flex flex-col items-center justify-center gap-8 bg-header"
@@ -149,7 +151,7 @@ export function SplashView({ phase = 'shown' }: { phase?: Phase }) {
       <svg className="iw-spinner" viewBox="0 0 50 50" aria-hidden="true">
         <circle cx="25" cy="25" r="20" fill="none" strokeWidth="4" strokeLinecap="round" />
       </svg>
-      <span className="sr-only">Wczytywanie strony…</span>
+      <span className="sr-only">{t('Wczytywanie strony…')}</span>
     </div>
   )
 }

@@ -49,6 +49,9 @@ services:
       SSO_ALLOWED_EMAIL_DOMAINS: ${SSO_ALLOWED_EMAIL_DOMAINS:-}
       SSO_ADMIN_ROLES: ${SSO_ADMIN_ROLES:-}
       SSO_EDITOR_ROLES: ${SSO_EDITOR_ROLES:-}
+      DEEPL_API_KEY: ${DEEPL_API_KEY:-}
+      AZURE_TRANSLATOR_KEY: ${AZURE_TRANSLATOR_KEY:-}
+      AZURE_TRANSLATOR_REGION: ${AZURE_TRANSLATOR_REGION:-}
     ports:
       # Tylko localhost: ruch z internetu idzie przez reverse proxy z HTTPS, nigdy prosto do Node.
       # Bezpośredni dostęp pozwalałby podrobić X-Forwarded-For i obejść limit logowania.

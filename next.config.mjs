@@ -5,6 +5,9 @@ const nextConfig = {
   // Bez pływającego panelu narzędzi Next.js w trybie dev (błędy kompilacji nadal są pokazywane).
   devIndicators: false,
   experimental: {
+    // 404 dla adresów spoza wszystkich tras (app/global-not-found.tsx): strona publiczna
+    // i panel mają osobne układy główne, więc nie ma jednego wspólnego.
+    globalNotFound: true,
     serverActions: {
       bodySizeLimit: '5mb',
     },
@@ -40,12 +43,17 @@ const nextConfig = {
     ],
   },
   async redirects() {
-    // Krótki adres logowania do panelu.
-    return [{ source: '/login', destination: '/admin/login', permanent: false }]
+    return [
+      // Krótki adres logowania do panelu.
+      { source: '/login', destination: '/admin/login', permanent: false },
+      // Polski jest pod adresami bez prefiksu; /pl/… to wewnętrzny adres (lib/i18n/config.ts).
+      { source: '/pl', destination: '/', permanent: true },
+      { source: '/pl/:path*', destination: '/:path*', permanent: true },
+    ]
   },
   async rewrites() {
-    // Maski adresów zgodne z docelowym serwisem WordPress.
-    return [
+    // Maski adresów zgodne z dawnym serwisem WordPress.
+    const masks = [
       { source: '/zespol-:year', destination: '/zespol/:year' },
       { source: '/partnerzy-:year', destination: '/partnerzy/:year' },
       { source: '/rada-kol-naukowych-pl', destination: '/projekty/rada-kol' },
@@ -55,6 +63,24 @@ const nextConfig = {
       { source: '/eco-arrow-2', destination: '/bolidy/eco-arrow-2' },
       { source: '/eco-arrow-1', destination: '/bolidy/eco-arrow-1' },
     ]
+    return {
+      // Strona publiczna leży w app/[lang]. Adresy bez prefiksu języka to wersja polska:
+      // /bolidy → /pl/bolidy. Pomijamy inne języki, panel, API, pliki i ścieżki Next.js.
+      beforeFiles: [
+        ...masks.map(({ source, destination }) => ({ source, destination: `/pl${destination}` })),
+        // Te same maski w pozostałych językach: /en/zespol-2024-2025 → /en/zespol/2024-2025.
+        ...masks.map(({ source, destination }) => ({
+          source: `/:locale(en|de)${source}`,
+          destination: `/:locale${destination}`,
+        })),
+        { source: '/', destination: '/pl' },
+        {
+          source:
+            '/:path((?!(?:pl|en|de|admin|login|api|images|docs|uploads|flags)(?:/|$))(?!_)(?!.*\\.[A-Za-z0-9]{2,5}$).+)',
+          destination: '/pl/:path',
+        },
+      ],
+    }
   },
   async headers() {
     // CSP z nonce jest ustawiany w proxy.ts (wymaga dynamicznego renderowania).

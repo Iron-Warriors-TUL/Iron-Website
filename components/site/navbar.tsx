@@ -1,17 +1,18 @@
-import Link from 'next/link'
+import Link from '@/components/site/link'
 import { getNavTree } from '@/lib/data'
+import { getT } from '@/lib/i18n/server'
 import { DesktopNav } from './desktop-nav'
 import { HeaderShell } from './header-shell'
 import { MobileNav } from './mobile-nav'
 import { FixedImage } from './smart-image'
 
 export async function Navbar() {
-  const nav = await getNavTree()
+  const [nav, t] = await Promise.all([getNavTree(), getT()])
 
   return (
     <HeaderShell
       logo={
-        <Link href="/" className="block w-full" aria-label="Iron Warriors – strona główna">
+        <Link href="/" className="block w-full" aria-label={t('Iron Warriors – strona główna')}>
           <FixedImage
             src="/images/logo-iron-warriors-poziome-300x88.png"
             alt="Iron Warriors"
