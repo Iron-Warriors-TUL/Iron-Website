@@ -254,15 +254,13 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
     description: 'Logotypy partnerów wybranego rocznika z katalogu partnerów.',
     fields: [
       { name: 'year', label: 'Rocznik', type: 'text', hint: 'Np. 2026. Musi istnieć w obszarze „Partnerzy – grupy”.' },
-      { name: 'background', label: 'Tło nagłówka', type: 'image' },
-      { name: 'bottomBackground', label: 'Tło dolnego paska', type: 'image' },
+      { name: 'background', label: 'Tło strony', type: 'image', hint: 'Najlepiej zdjęcie co najmniej 1920 px szerokości. Tło stoi w miejscu przy przewijaniu, więc nie jest powiększane.' },
       { name: 'overlay', label: 'Kolor nakładki (hex)', type: 'text' },
       { name: 'plainImages', label: 'Zwykłe loga (bez kart)', type: 'checkbox' },
     ],
     defaults: () => ({
       year: '',
       background: '',
-      bottomBackground: '',
       overlay: '#ffffffe8',
       plainImages: false,
     }),

@@ -605,7 +605,6 @@ export type PartnerSection = { title?: string; groups: PartnerGroup[] }
 export type PartnerYear = {
   year: string
   background: string
-  bottomBackground?: string
   overlay: string
   plainImages?: boolean
   sections: PartnerSection[]
@@ -624,8 +623,8 @@ const msGroup = p('MS Group', '/images/partner-ms-group.png', 'https://ms-group.
 const arpaprint = p('Arpaprint', '/images/partner-arpaprint.png', 'https://www.arpaprint.pl/')
 const edred = p('EDRed', '/images/edred-1-768x269.png', 'https://edred.pl/')
 const avl = p('AVL', '/images/partner-avl.svg', 'https://www.avl.com/en')
-const mnisw = p('MEN', '/images/01_znak_siatka_podstawowy_kolor_biale_tlo-768x239.png', 'https://gov.pl/web/nauka')
-const fundacja = p('Fundacja PŁ', '/images/fundacjapl.png', 'https://fundacja.p.lodz.pl/')
+const mnisw = p('MEN', '/images/01_znak_siatka_podstawowy_kolor_biale_tlo-1024x319.png', 'https://gov.pl/web/nauka')
+const fundacja = p('Fundacja PŁ', '/images/logo-fundacja-politechniki-lodzkiej-1000px-768x191.png', 'https://fundacja.p.lodz.pl/')
 const easy = p('Easy Composites', '/images/partner-easy-composites.jpg', 'https://www.easycomposites.eu/')
 const lodzKreuje = p('Łódź Kreuje', '/images/logo-lodz-kreuje.png', 'https://lodz.pl/')
 const mlodzi = p('Młodzi w Łodzi', '/images/logo-mlodzi-w-lodzi.png', 'https://mlodziwlodzi.pl/')
@@ -641,8 +640,7 @@ const wwiw = p('WWiW PŁ', '/images/partner-wwiw.png', 'https://style.p.lodz.pl/
 export const partners: PartnerYear[] = [
   {
     year: '2026',
-    background: '/images/eco-arrow-2-electric-5.jpg',
-    bottomBackground: '/images/eco-arrow-2-electric-3.jpg',
+    background: '/images/eco-arrow-2-electric-1.jpg',
     overlay: '#ffffffe8',
     sections: [
       {
@@ -673,8 +671,7 @@ export const partners: PartnerYear[] = [
   },
   {
     year: '2025',
-    background: '/images/eco-arrow-2-electric-5.jpg',
-    bottomBackground: '/images/eco-arrow-2-electric-3.jpg',
+    background: '/images/eco-arrow-2-electric-1.jpg',
     overlay: '#ffffffe8',
     sections: [
       {
@@ -714,8 +711,7 @@ export const partners: PartnerYear[] = [
   },
   {
     year: '2024',
-    background: '/images/eco-arrow-2-electric-5.jpg',
-    bottomBackground: '/images/eco-arrow-2-electric-3.jpg',
+    background: '/images/eco-arrow-2-electric-1.jpg',
     overlay: '#ffffffe8',
     sections: [{
       groups: [{

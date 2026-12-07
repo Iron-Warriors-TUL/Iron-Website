@@ -149,7 +149,6 @@ function partnerYearDefaults(key: string): Data {
   if (!year) return {}
   return {
     background: year.background,
-    bottomBackground: year.bottomBackground ?? '',
     overlay: year.overlay,
     plainImages: year.plainImages ?? false,
   }

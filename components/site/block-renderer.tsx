@@ -161,20 +161,30 @@ function PartnerLogo({ partner, height }: { partner: Partner; height: PartnerGro
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
       title={partner.name}
-      className={cn(
-        'm-[5px] flex items-center justify-center rounded-[10px] bg-white px-[10px] py-[30px] shadow-[2px_2px_10px_0_rgba(0,0,0,0.5)]',
-        partnerHeightClasses[height],
-        'max-[767px]:h-[140px]',
-      )}
+      className="group m-[5px] block rounded-[10px] focus-visible:outline-none"
     >
-      <FixedImage
-        src={partner.logo}
-        alt={partner.name}
-        width={220}
-        height={120}
-        sizes="(min-width: 768px) 240px, 160px"
-        className="h-full w-auto max-w-full object-contain"
-      />
+      {/* Uniesienie po najechaniu jest na elemencie wewnętrznym: animacja pojawiania się
+          (data-reveal) ustawia własne przejście na odnośniku. */}
+      <span
+        className={cn(
+          'flex items-center justify-center rounded-[10px] bg-white px-[10px] py-[30px] shadow-[2px_2px_10px_0_rgba(0,0,0,0.5)]',
+          'transition-[translate,box-shadow] duration-300 ease-out',
+          'group-hover:-translate-y-[6px] group-hover:shadow-[2px_10px_22px_0_rgba(0,0,0,0.4)]',
+          'group-focus-visible:-translate-y-[6px] group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-primary',
+          'motion-reduce:transition-none motion-reduce:group-hover:translate-y-0',
+          partnerHeightClasses[height],
+          'max-[767px]:h-[140px]',
+        )}
+      >
+        <FixedImage
+          src={partner.logo}
+          alt={partner.name}
+          width={220}
+          height={120}
+          sizes="(min-width: 768px) 240px, 160px"
+          className="h-full w-auto max-w-full object-contain"
+        />
+      </span>
     </a>
   )
 }
@@ -1279,7 +1289,6 @@ async function PartnerSeasonBlock({ block, priority = false }: { block: Block; p
   const year = blockStr(block, 'year')
   if (!year) return null
   const background = blockStr(block, 'background')
-  const bottomBackground = blockStr(block, 'bottomBackground')
   const overlay = blockStr(block, 'overlay') || '#ffffffe8'
   const plainImages = blockBool(block, 'plainImages')
 
@@ -1318,7 +1327,6 @@ async function PartnerSeasonBlock({ block, priority = false }: { block: Block; p
   const data: PartnerYear = {
     year,
     background,
-    bottomBackground: bottomBackground || undefined,
     overlay,
     plainImages,
     sections: [...sectionMap.entries()].sort(([a], [b]) => a - b).map(([, section]) => section),
@@ -1328,8 +1336,17 @@ async function PartnerSeasonBlock({ block, priority = false }: { block: Block; p
 
   return (
     <div className="flex flex-col">
-      <section className="relative isolate min-h-[400px] overflow-hidden">
-        {data.background && <FillImage src={data.background} alt="" priority={priority} sizes="100vw" zIndex={-10} />}
+      {/* overflow-clip: przy overflow-hidden tło nie mogłoby być przyklejone (sticky). */}
+      <section className="relative isolate min-h-[400px] overflow-clip">
+        {/* Tło ma wysokość ekranu i stoi w miejscu przy przewijaniu. Rozciągnięte na całą
+            (długą) sekcję byłoby kilkukrotnie powiększone i rozmyte. */}
+        {data.background && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+            <div className="sticky top-0 h-lvh w-full">
+              <FillImage src={data.background} alt="" priority={priority} sizes="100vw" />
+            </div>
+          </div>
+        )}
         <div className="absolute inset-0 -z-10" style={{ backgroundColor: data.overlay }} />
 
         <div className="mx-auto w-full max-w-[1140px] px-[30px] pb-[70px] pt-[70px] max-[767px]:px-4">
@@ -1362,13 +1379,6 @@ async function PartnerSeasonBlock({ block, priority = false }: { block: Block; p
         </div>
       </section>
 
-      {data.bottomBackground && (
-        <section className="relative isolate overflow-hidden">
-          <FillImage src={data.bottomBackground} alt="" sizes="100vw" zIndex={-10} className="[object-position:center_bottom]" />
-          <div className="absolute inset-0 -z-10" style={{ backgroundColor: data.overlay }} />
-          <div className="h-[120px]" />
-        </section>
-      )}
     </div>
   )
 }

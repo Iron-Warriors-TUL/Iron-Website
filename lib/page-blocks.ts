@@ -279,7 +279,6 @@ export function partnerYearBlocks(data: Data, year: string): Block[] {
     block('partnerSeason', 'partner-season-main', {
       year,
       background: text(data.background),
-      bottomBackground: text(data.bottomBackground),
       overlay: text(data.overlay),
       plainImages: data.plainImages === true,
     }),
