@@ -81,14 +81,30 @@ export async function JoinCta() {
 
 export type StatItem = { label: string; value: string; unit?: string }
 
-export function StatGrid({ stats, className }: { stats: StatItem[]; className?: string }) {
+/**
+ * fluid: od lg kolumny mają szerokość dopasowaną do treści (wąskie dla krótkich liczb,
+ * szersze np. dla „2267 km/l SP95”), zamiast czterech równych kolumn, w których
+ * długi wynik z jednostką się nie mieścił.
+ */
+export function StatGrid({ stats, className, fluid }: { stats: StatItem[]; className?: string; fluid?: boolean }) {
   if (stats.length === 0) return null
   return (
-    <dl className={cn('grid grid-cols-1 gap-x-5 gap-y-8 text-center sm:grid-cols-2 lg:grid-cols-4', className)}>
+    <dl
+      className={cn(
+        'grid grid-cols-1 gap-x-5 gap-y-8 text-center sm:grid-cols-2',
+        fluid ? 'lg:flex lg:justify-between lg:gap-x-10' : 'lg:grid-cols-4',
+        className,
+      )}
+    >
       {stats.map((stat) => (
-        <div key={stat.label} data-reveal className="flex min-w-0 flex-col items-center">
+        <div key={stat.label} data-reveal className={cn('flex min-w-0 flex-col items-center', fluid && 'lg:flex-auto')}>
           <dt className="flex min-h-[48px] items-end text-[17px] leading-[1.35] text-[#868990] sm:text-[19px]">{stat.label}</dt>
-          <dd className="flex flex-wrap items-baseline justify-center text-[40px] font-semibold leading-[1.2] text-[#868990] sm:text-[52px] md:text-[60px] xl:text-[69px]">
+          <dd
+            className={cn(
+              'flex flex-wrap items-baseline justify-center text-[40px] font-semibold leading-[1.2] text-[#868990] sm:text-[52px] md:text-[60px] xl:text-[69px]',
+              fluid && 'lg:flex-nowrap lg:whitespace-nowrap',
+            )}
+          >
             <AnimatedNumber value={stat.value} />
             {stat.unit && <span className="ml-1 text-[22px] font-semibold sm:text-[28px]">{stat.unit}</span>}
           </dd>

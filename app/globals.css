@@ -98,6 +98,19 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-semibold text-heading;
   }
+  /* Tailwind 4 ustawia przyciskom domyślny kursor. Wszystko, co da się kliknąć
+     (strzałki i kropki sliderów, menu, zakładki), dostaje rączkę. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='file']:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 @utility container-iw {

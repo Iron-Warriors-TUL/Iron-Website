@@ -1,6 +1,9 @@
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 
+/** Jakość zdjęć w optymalizatorze (musi być na liście images.qualities w next.config.mjs). */
+const PHOTO_QUALITY = 85
+
 type BaseProps = {
   src: string
   alt: string
@@ -52,6 +55,7 @@ export function FillImage({
         fill
         sizes={sizes}
         priority={priority}
+        quality={PHOTO_QUALITY}
         unoptimized={shouldSkipOptimization(src)}
         className={cn('object-cover', className)}
       />
@@ -79,6 +83,7 @@ export function FixedImage({
       height={height}
       sizes={sizes}
       priority={priority}
+      quality={PHOTO_QUALITY}
       unoptimized={shouldSkipOptimization(src)}
       className={cn('h-auto w-full', className)}
     />

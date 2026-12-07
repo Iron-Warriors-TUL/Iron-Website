@@ -692,7 +692,7 @@ function StatsBlock({ block }: { block: Block }) {
     <Container className="py-8">
       {heading && <h2 className="mb-8 text-center text-3xl font-semibold uppercase text-heading">{heading}</h2>}
       {subheading && <h3 className="mb-4 text-center text-[24px] font-semibold text-black/55 md:text-[29px]">{subheading}</h3>}
-      <StatGrid stats={items} />
+      <StatGrid stats={items} fluid />
       {ctaLabel && ctaHref && (
         <div className="mt-4 flex justify-end">
           <OrangeLink href={ctaHref} className="h-[39px] px-8 py-0 text-[15px] font-normal">

@@ -35,14 +35,14 @@ export function DesktopNav({ nav }: { nav: NavNode[] }) {
           const active = isActive(pathname, item.href)
           const childActive = item.children.some((child) => isActive(pathname, child.href))
           const labelClass = cn(
-            'flex h-[42.8px] items-center whitespace-nowrap px-[8px] font-heading text-[12.8px] font-semibold uppercase text-white transition-colors duration-300 hover:text-[#f08400] min-[1025px]:h-[46px] min-[1025px]:px-[10px] min-[1025px]:text-sm min-[1280px]:px-[13px] min-[1280px]:text-base',
+            'flex h-[42.8px] items-center whitespace-nowrap px-[8px] font-heading text-[12.8px] font-semibold uppercase text-white transition-colors duration-300 hover:text-[#f08400] min-[1025px]:h-[46px] min-[1100px]:px-[7px] min-[1100px]:text-[13px] min-[1280px]:px-[10px] min-[1280px]:text-sm min-[1440px]:px-[12px] min-[1440px]:text-[15px] min-[1600px]:px-[13px] min-[1600px]:text-base',
             !item.isButton && (active || childActive) && '!text-primary',
           )
 
           return (
             <li
               key={item.id}
-              className={cn('relative shrink-0', item.isButton && 'ml-[8px] min-[1280px]:ml-[15px]')}
+              className={cn('relative shrink-0', item.isButton && 'ml-[6px] min-[1280px]:ml-[8px] min-[1440px]:ml-[15px]')}
               onMouseEnter={() => {
                 if (!item.isButton && item.children.length > 0) setOpenIndex(index)
               }}
@@ -54,7 +54,7 @@ export function DesktopNav({ nav }: { nav: NavNode[] }) {
                   onClick={onLinkClick(item.href)}
                   className={cn(
                     labelClass,
-                    'h-[42.8px] justify-center rounded-[3px] bg-primary px-[14px] font-bold text-white hover:bg-[#7a7a7a] hover:text-white min-[1025px]:h-[43px] min-[1280px]:px-[30px]',
+                    'h-[42.8px] justify-center rounded-[3px] bg-primary px-[12px] font-bold min-[1280px]:px-[14px] text-white hover:bg-[#7a7a7a] hover:text-white min-[1025px]:h-[43px] min-[1440px]:px-[30px]',
                   )}
                 >
                   {item.label}

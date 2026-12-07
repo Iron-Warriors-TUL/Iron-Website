@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Expand } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Lightbox } from './lightbox'
 import { FillImage } from './smart-image'
 
 export type CarouselProps = {
@@ -18,6 +19,8 @@ export type CarouselProps = {
   showDots?: boolean
   forceControls?: boolean
   priority?: boolean
+  /** Klik w zdjęcie otwiera powiększony podgląd (domyślnie włączone). */
+  zoomable?: boolean
 }
 
 /** Karuzela w stylu Elementor/Swiper: fade lub slide, autoplay 5 s, strzałki i kropki. */
@@ -34,9 +37,11 @@ export function Carousel({
   showDots = true,
   forceControls = false,
   priority = false,
+  zoomable = true,
 }: CarouselProps) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [zoomed, setZoomed] = useState<number | null>(null)
   // Slajdy, których obraz jest już w DOM. Na start tylko bieżący i sąsiedzi: w trybie
   // fade wszystkie slajdy leżą w widoku, więc lazy-loading nie wstrzymałby pobierania
   // całej galerii naraz. Raz wczytany slajd zostaje, żeby nie migał przy powrocie.
@@ -57,10 +62,10 @@ export function Carousel({
   )
 
   useEffect(() => {
-    if (!autoplay || paused || count < 2) return
+    if (!autoplay || paused || zoomed !== null || count < 2) return
     const id = window.setInterval(() => setIndex((current) => (current + 1) % count), autoplaySpeed)
     return () => window.clearInterval(id)
-  }, [autoplay, paused, count, autoplaySpeed])
+  }, [autoplay, paused, zoomed, count, autoplaySpeed])
 
   if (count === 0) return null
 
@@ -110,6 +115,19 @@ export function Carousel({
           )
         })}
 
+        {zoomable && (
+          <button
+            type="button"
+            onClick={() => setZoomed(index)}
+            aria-label={`Powiększ zdjęcie ${index + 1} z ${count}`}
+            className="group absolute inset-0 z-[15] cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          >
+            <span className="absolute bottom-2.5 right-2.5 flex size-8 items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <Expand className="size-4" aria-hidden="true" />
+            </span>
+          </button>
+        )}
+
         {showArrows && (count > 1 || forceControls) && (
           <>
             <button
@@ -149,6 +167,18 @@ export function Carousel({
             />
           ))}
         </div>
+      )}
+
+      {zoomable && (
+        <Lightbox
+          images={images}
+          alt={alt}
+          index={zoomed}
+          onIndexChange={(next) => {
+            setZoomed(next)
+            if (next !== null) goTo(next)
+          }}
+        />
       )}
     </div>
   )

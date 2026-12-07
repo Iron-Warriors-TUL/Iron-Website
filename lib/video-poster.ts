@@ -48,7 +48,9 @@ async function generate(videoId: string, start: number, file: string) {
   try {
     await run(
       FFMPEG,
-      ['-v', 'error', '-y', '-ss', String(start), '-i', streamUrl, '-frames:v', '1', '-vf', "scale='min(1920,iw)':-2", '-q:v', '3', temp],
+      // -protocol_whitelist: ffmpeg otwiera wyłącznie połączenie HTTPS do adresu z yt-dlp,
+      // bez plików lokalnych (file:), playlist wskazujących inne protokoły itp.
+      ['-v', 'error', '-y', '-protocol_whitelist', 'https,tls,tcp', '-ss', String(start), '-i', streamUrl, '-frames:v', '1', '-vf', "scale='min(1920,iw)':-2", '-q:v', '3', temp],
       { timeout: TIMEOUT_MS, windowsHide: true },
     )
     await rename(temp, target)

@@ -2,6 +2,8 @@
 const nextConfig = {
   // Nie ujawniaj nagłówka X-Powered-By.
   poweredByHeader: false,
+  // Bez pływającego panelu narzędzi Next.js w trybie dev (błędy kompilacji nadal są pokazywane).
+  devIndicators: false,
   experimental: {
     serverActions: {
       bodySizeLimit: '5mb',
@@ -12,9 +14,13 @@ const nextConfig = {
     // jest generowany przy pierwszym żądaniu. Na serwerze z jednym rdzeniem (limit w
     // docker-compose.yml) AVIF wyraźnie wydłużał pierwsze wyświetlenia stron.
     formats: ['image/webp'],
-    // Bez 3840 px: oryginały mają maks. 2560 px, a każdy dodatkowy rozmiar to kolejne
-    // warianty do wygenerowania i przechowania w cache.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2560],
+    // Największy wariant 3072 px: pełne zdjęcia (np. w powiększeniu) mają ok. 3000 px
+    // na dłuższym boku. Bez 3840 px, bo każdy dodatkowy rozmiar to kolejne warianty do
+    // wygenerowania i przechowania w cache.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2560, 3072],
+    // 85 dla zdjęć (components/site/smart-image.tsx): przy 75 zdjęcia były wyraźnie
+    // przekompresowane. Next.js 16 przyjmuje tylko jakości z tej listy.
+    qualities: [75, 85],
     // Zoptymalizowane obrazy trzymamy w cache 30 dni (domyślnie 4 h). Nazwy plików z CMS
     // są unikalne, a zmiana pliku w public/images i tak wymaga nowego wdrożenia.
     minimumCacheTTL: 60 * 60 * 24 * 30,
@@ -22,8 +28,16 @@ const nextConfig = {
     // (/images, /api/media, /api/uploads). Zapobiega to użyciu optymalizatora
     // Next.js jako otwartego proxy/SSRF do dowolnych hostów.
     remotePatterns: [],
-    // Wszystkie lokalne ścieżki, ale bez query stringa (ochrona przed enumeracją wariantów).
-    localPatterns: [{ pathname: '/**', search: '' }],
+    // Tylko katalogi i trasy z obrazami, bez query stringa (ochrona przed enumeracją
+    // wariantów). Optymalizator nie może więc pobrać żadnej innej trasy aplikacji
+    // (np. /api/* z danymi czy panelu) i podać jej dalej.
+    localPatterns: [
+      { pathname: '/images/**', search: '' },
+      { pathname: '/flags/**', search: '' },
+      { pathname: '/api/media/cms/**', search: '' },
+      { pathname: '/api/uploads/**', search: '' },
+      { pathname: '/api/video-poster/**', search: '' },
+    ],
   },
   async rewrites() {
     // Maski adresów zgodne z docelowym serwisem WordPress.

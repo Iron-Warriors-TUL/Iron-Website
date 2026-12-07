@@ -6,6 +6,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
+<!-- END:nextjs-agent-rules -->
+
 
 # Project Guidelines & Token Optimization Rules
 
@@ -24,9 +26,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **No Unnecessary Chatter:** Skip introductory filler and closing summaries. Focus strictly on execution and technical facts.
 
 ## 4. Project Architecture & Commands
-*(Uzupełnij poniżej krótko swój stack, aby agent nie musiał go zgadywać przy każdym starcie)*
-- **Tech Stack:** [np. TypeScript, Next.js, Node.js, PostgreSQL]
-- **Directory Structure:** [np. `src/api/` - endpointy, `src/components/` - UI, `src/lib/` - logika]
-- **Build Command:** [np. `npm run build`]
-- **Test Command:** [np. `npm test -- --run`]
-<!-- END:nextjs-agent-rules -->
+- **Tech Stack:** TypeScript, Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS 4, PostgreSQL 17 (`pg`), better-auth (TOTP 2FA), Vercel Blob (opcjonalnie). pnpm 12 (`npx pnpm@12.3.4 …` gdy brak corepack). Docker + docker-compose na serwerze uczelnianym.
+- **Directory Structure:** `app/(site)/` – strona publiczna; `app/iw-panel-7k2q/` – panel CMS (server actions w `actions.ts`); `app/api/` – trasy (media, uploads, video-poster, auth); `components/site/` i `components/admin/` – UI; `lib/` – logika (treści, cache, auth, walidacja); `db/` – migracje SQL; `scripts/` – migracje, seed, zakładanie kont; `tests/` – testy jednostkowe; `proxy.ts` – CSP z nonce.
+- **Dev:** `docker start iron-website-postgres-1` (baza na 127.0.0.1:55432), `pnpm db:migrate`, `pnpm dev` (http://localhost:3000).
+- **Build Command:** `pnpm build`
+- **Check Commands:** `pnpm typecheck`, `pnpm lint`
+- **Test Command:** `pnpm test`
+- **Uwaga:** `next dev` nadpisuje blok między znacznikami `nextjs-agent-rules`, dlatego własne zasady trzymaj poza nim.

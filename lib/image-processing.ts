@@ -8,7 +8,9 @@ const CONTENT_TYPES: Record<string, string> = {
   avif: 'image/avif',
 }
 
-const MAX_DIMENSIONS = [4096, 2560, 1600] as const
+// Pełne zdjęcia: ok. 3000 px na dłuższym boku. Mniejsze warianty (miniatury ok. 1000 px)
+// tworzy optymalizator next/image w locie, więc nie trzeba ich wgrywać osobno.
+const MAX_DIMENSIONS = [3072, 2560, 1600] as const
 
 /**
  * Ponownie koduje obraz po stronie serwera: usuwa metadane, normalizuje orientację,

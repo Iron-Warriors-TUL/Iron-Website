@@ -21,9 +21,9 @@ export function HeaderShell({ logo, navigation }: { logo: ReactNode; navigation:
         shrink && 'shrink h-[100px] min-[1200px]:h-[100px]',
       )}
     >
-      <div className="mx-auto flex h-full w-full max-w-[1218px] items-stretch px-[10px] py-[5px] min-[1025px]:px-[50px] min-[1025px]:py-[15px]">
-        <div className="flex w-[33%] shrink-0 items-center min-[768px]:w-[240px] min-[1100px]:w-[200px]">{logo}</div>
-        <div className="flex min-w-0 flex-1 items-stretch justify-end">{navigation}</div>
+      <div className="mx-auto flex h-full w-full max-w-[1440px] items-stretch px-[10px] py-[5px] min-[1025px]:px-[50px] min-[1025px]:py-[15px] min-[1100px]:px-[24px] min-[1280px]:px-[50px]">
+        <div className="flex w-[33%] shrink-0 items-center min-[768px]:w-[240px] min-[1100px]:w-[170px] min-[1280px]:w-[200px]">{logo}</div>
+        <div className="flex min-w-0 flex-1 items-stretch justify-end min-[1100px]:ml-[24px] min-[1280px]:ml-[40px] min-[1440px]:ml-[48px] min-[1600px]:ml-[64px]">{navigation}</div>
       </div>
     </header>
   )
