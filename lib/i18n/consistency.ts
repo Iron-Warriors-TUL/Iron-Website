@@ -24,6 +24,8 @@ export const GLOSSARY: Record<string, { en: string; de: string }> = {
   'Strona główna': { en: 'Home', de: 'Startseite' },
   Zespół: { en: 'Team', de: 'Team' },
   'Zespół #': { en: 'Team #', de: 'Team #' },
+  Bolid: { en: 'Vehicle', de: 'Fahrzeug' },
+  'Bolid Eco Arrow': { en: 'Eco Arrow vehicle', de: 'Fahrzeug Eco Arrow' },
   Bolidy: { en: 'Vehicles', de: 'Fahrzeuge' },
   Projekty: { en: 'Projects', de: 'Projekte' },
   Partnerzy: { en: 'Partners', de: 'Partner' },
@@ -147,4 +149,37 @@ export async function translateConsistently(
   await translateInto(fallback)
 
   return texts.map((text) => result.get(text)!)
+}
+
+/**
+ * Glosariusz przekazywany do DeepL (wszystkie odmiany słowa). Wpływa na całe zdania,
+ * nie tylko na krótkie napisy: „bolid” to u nas pojazd, nie wyścigówka.
+ */
+export const DEEPL_TERMS: Record<string, Record<string, string>> = {
+  en: {
+    bolid: 'vehicle',
+    bolidy: 'vehicles',
+    bolidu: 'vehicle',
+    bolidów: 'vehicles',
+    bolidem: 'vehicle',
+    bolidzie: 'vehicle',
+    bolidami: 'vehicles',
+    bolidach: 'vehicles',
+    bolidom: 'vehicles',
+    Bolid: 'Vehicle',
+    Bolidy: 'Vehicles',
+  },
+  de: {
+    bolid: 'Fahrzeug',
+    bolidy: 'Fahrzeuge',
+    bolidu: 'Fahrzeugs',
+    bolidów: 'Fahrzeuge',
+    bolidem: 'Fahrzeug',
+    bolidzie: 'Fahrzeug',
+    bolidami: 'Fahrzeugen',
+    bolidach: 'Fahrzeugen',
+    bolidom: 'Fahrzeugen',
+    Bolid: 'Fahrzeug',
+    Bolidy: 'Fahrzeuge',
+  },
 }

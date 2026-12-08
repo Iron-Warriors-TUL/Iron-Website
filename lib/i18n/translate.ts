@@ -8,7 +8,8 @@ import { TRANSLATED_LOCALES, type Locale } from '@/lib/i18n/config'
 import { collectUnits } from '@/lib/i18n/strings'
 import { UI_TEXTS } from '@/lib/i18n/ui'
 import { sourceHash } from '@/lib/i18n/hash'
-import { isTemplated, translateConsistently } from '@/lib/i18n/consistency'
+import { DEEPL_TERMS, isTemplated, translateConsistently } from '@/lib/i18n/consistency'
+import { createHash } from 'node:crypto'
 
 /*
  * Automatyczne tłumaczenie strony. Po każdym zapisie w panelu (lib/cms-cache.ts) zbieramy
@@ -31,18 +32,71 @@ const DEEPL_TARGET: Record<string, string> = { en: 'EN-GB', de: 'DE' }
 
 const DEEPL_CONTEXT =
   'Website of Iron Warriors, a student racing team from Lodz University of Technology (Politechnika Łódzka, Poland) ' +
-  'that builds ultra energy-efficient prototype vehicles (Eco Arrow 2, Eco Arrow 3) for Shell Eco-marathon and Educ Eco. ' +
+  'that builds ultra energy-efficient prototype vehicles (in Polish "bolidy"; translate as vehicles, not racing cars) (Eco Arrow 2, Eco Arrow 3) for Shell Eco-marathon and Educ Eco. ' +
   'Texts are page sections, buttons and labels: team, vehicles, departments, sponsors, partners, news. ' +
   'Keep names of people, vehicles, competitions and companies unchanged; "km/l" is fuel efficiency.'
+
+/*
+ * Glosariusz DeepL (lib/i18n/consistency.ts → DEEPL_TERMS): np. „bolid” zawsze jako
+ * „vehicle”/„Fahrzeug”, a nie „racing car”/„Rennwagen”. Tworzymy go w usłudze raz na
+ * treść słownika (nazwa z jej skrótem) i używamy ponownie; stare wersje usuwamy.
+ * Gdy się nie uda, tłumaczymy bez glosariusza.
+ */
+const GLOSSARY_PREFIX = 'iron-warriors'
+let glossaryId: Promise<string | null> | null = null
+
+/** Jeden glosariusz wielojęzyczny (API v3: osobny słownik na każdą parę językową). */
+async function deeplGlossary(base: string, apiKey: string): Promise<string | null> {
+  const dictionaries = Object.entries(DEEPL_TERMS)
+    .filter(([, terms]) => Object.keys(terms).length > 0)
+    .map(([locale, terms]) => ({
+      source_lang: 'pl',
+      target_lang: locale,
+      entries: Object.entries(terms)
+        .map(([pl, target]) => `${pl}\t${target}`)
+        .join('\n'),
+      entries_format: 'tsv',
+    }))
+  if (dictionaries.length === 0) return null
+  const hash = createHash('sha256').update(JSON.stringify(dictionaries)).digest('hex').slice(0, 10)
+  const name = `${GLOSSARY_PREFIX}-${hash}`
+  const headers = { Authorization: `DeepL-Auth-Key ${apiKey}`, 'Content-Type': 'application/json' }
+  try {
+    const list = await fetch(`${base}/v3/glossaries`, { headers, signal: AbortSignal.timeout(20_000) })
+    if (!list.ok) throw new Error(`HTTP ${list.status}`)
+    const { glossaries = [] } = (await list.json()) as { glossaries?: { glossary_id: string; name: string }[] }
+    // Starsze wersje naszego słownika zajmują limit glosariuszy planu: usuwamy je.
+    for (const old of glossaries) {
+      if (old.name.startsWith(GLOSSARY_PREFIX) && old.name !== name) {
+        await fetch(`${base}/v3/glossaries/${old.glossary_id}`, { method: 'DELETE', headers }).catch(() => {})
+      }
+    }
+    const current = glossaries.find((g) => g.name === name)
+    if (current) return current.glossary_id
+    const created = await fetch(`${base}/v3/glossaries`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ name, dictionaries }),
+      signal: AbortSignal.timeout(20_000),
+    })
+    if (!created.ok) throw new Error(`HTTP ${created.status}`)
+    return ((await created.json()) as { glossary_id: string }).glossary_id
+  } catch (error) {
+    console.warn('[i18n] glosariusz DeepL niedostępny, tłumaczę bez niego:', error instanceof Error ? error.message : error)
+    return null
+  }
+}
 
 function deepl(apiKey: string): Provider {
   // Klucze darmowego planu kończą się na „:fx” i mają osobny adres API.
   const base = apiKey.endsWith(':fx') ? 'https://api-free.deepl.com' : 'https://api.deepl.com'
+  const glossary = () => (glossaryId ??= deeplGlossary(base, apiKey))
   return {
     name: 'deepl',
     batch: { items: 50, chars: 100_000 },
     async translate(texts, locale) {
-      const request = (quality: boolean) =>
+      const glossaryId = await glossary()
+      const request = (quality: boolean, glossary: boolean) =>
         fetch(`${base}/v2/translate`, {
           method: 'POST',
           headers: { Authorization: `DeepL-Auth-Key ${apiKey}`, 'Content-Type': 'application/json' },
@@ -57,11 +111,13 @@ function deepl(apiKey: string): Provider {
             ...(locale === 'de' ? { formality: 'prefer_more' } : {}),
             // Najdokładniejszy model DeepL (next-gen); gdy niedostępny, zwykły.
             ...(quality ? { model_type: 'quality_optimized' } : {}),
+            ...(glossary && glossaryId ? { glossary_id: glossaryId } : {}),
           }),
           signal: AbortSignal.timeout(60_000),
         })
-      let response = await request(true)
-      if (response.status === 400) response = await request(false)
+      let response = await request(true, true)
+      if (response.status === 400) response = await request(false, true)
+      if (response.status === 400 && glossaryId) response = await request(false, false)
       if (!response.ok) throw new Error(`DeepL: HTTP ${response.status}`)
       const json = (await response.json()) as { translations?: { text: string }[] }
       const out = json.translations?.map((t) => t.text) ?? []
