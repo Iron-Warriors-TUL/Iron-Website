@@ -7,7 +7,7 @@ import { listEntries, UNTRANSLATED_AREAS } from '@/lib/content'
 import { TRANSLATED_LOCALES, type Locale } from '@/lib/i18n/config'
 import { collectUnits } from '@/lib/i18n/strings'
 import { UI_TEXTS } from '@/lib/i18n/ui'
-import { sourceHash } from '@/lib/i18n/server'
+import { sourceHash } from '@/lib/i18n/hash'
 
 /*
  * Automatyczne tłumaczenie strony. Po każdym zapisie w panelu (lib/cms-cache.ts) zbieramy
@@ -28,6 +28,12 @@ type Provider = {
 
 const DEEPL_TARGET: Record<string, string> = { en: 'EN-GB', de: 'DE' }
 
+const DEEPL_CONTEXT =
+  'Website of Iron Warriors, a student racing team from Lodz University of Technology (Politechnika Łódzka, Poland) ' +
+  'that builds ultra energy-efficient prototype vehicles (Eco Arrow 2, Eco Arrow 3) for Shell Eco-marathon and Educ Eco. ' +
+  'Texts are page sections, buttons and labels: team, vehicles, departments, sponsors, partners, news. ' +
+  'Keep names of people, vehicles, competitions and companies unchanged; "km/l" is fuel efficiency.'
+
 function deepl(apiKey: string): Provider {
   // Klucze darmowego planu kończą się na „:fx” i mają osobny adres API.
   const base = apiKey.endsWith(':fx') ? 'https://api-free.deepl.com' : 'https://api.deepl.com'
@@ -35,17 +41,26 @@ function deepl(apiKey: string): Provider {
     name: 'deepl',
     batch: { items: 50, chars: 100_000 },
     async translate(texts, locale) {
-      const response = await fetch(`${base}/v2/translate`, {
-        method: 'POST',
-        headers: { Authorization: `DeepL-Auth-Key ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          text: texts,
-          source_lang: 'PL',
-          target_lang: DEEPL_TARGET[locale] ?? locale.toUpperCase(),
-          preserve_formatting: true,
-        }),
-        signal: AbortSignal.timeout(60_000),
-      })
+      const request = (quality: boolean) =>
+        fetch(`${base}/v2/translate`, {
+          method: 'POST',
+          headers: { Authorization: `DeepL-Auth-Key ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: texts,
+            source_lang: 'PL',
+            target_lang: DEEPL_TARGET[locale] ?? locale.toUpperCase(),
+            preserve_formatting: true,
+            // Kontekst nie jest tłumaczony ani liczony do limitu, a poprawia dobór słów.
+            context: DEEPL_CONTEXT,
+            // Niemiecki w formie grzecznościowej (Sie): stronę czytają sponsorzy i uczelnie.
+            ...(locale === 'de' ? { formality: 'prefer_more' } : {}),
+            // Najdokładniejszy model DeepL (next-gen); gdy niedostępny, zwykły.
+            ...(quality ? { model_type: 'quality_optimized' } : {}),
+          }),
+          signal: AbortSignal.timeout(60_000),
+        })
+      let response = await request(true)
+      if (response.status === 400) response = await request(false)
       if (!response.ok) throw new Error(`DeepL: HTTP ${response.status}`)
       const json = (await response.json()) as { translations?: { text: string }[] }
       const out = json.translations?.map((t) => t.text) ?? []

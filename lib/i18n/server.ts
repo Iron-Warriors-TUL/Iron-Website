@@ -1,5 +1,4 @@
 import 'server-only'
-import { createHash } from 'node:crypto'
 import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { lang as rootLang } from 'next/root-params'
@@ -9,11 +8,10 @@ import { translations } from '@/lib/db/schema'
 import { cmsCache } from '@/lib/cms-cache'
 import { DEFAULT_LOCALE, isLocale, localizeHref, LOCALES, type Locale } from '@/lib/i18n/config'
 import { translateDeep } from '@/lib/i18n/strings'
+import { sourceHash } from '@/lib/i18n/hash'
 import { makeT, UI_TEXTS, type UiDictionary, type UiText } from '@/lib/i18n/ui'
 
-export function sourceHash(text: string): string {
-  return createHash('sha256').update(text).digest('hex')
-}
+export { sourceHash }
 
 /*
  * Język bieżącej strony. Układ i strony w app/[lang] ustawiają go na początku renderowania
