@@ -8,6 +8,7 @@ import { TRANSLATED_LOCALES, type Locale } from '@/lib/i18n/config'
 import { collectUnits } from '@/lib/i18n/strings'
 import { UI_TEXTS } from '@/lib/i18n/ui'
 import { sourceHash } from '@/lib/i18n/hash'
+import { isTemplated, translateConsistently } from '@/lib/i18n/consistency'
 
 /*
  * Automatyczne tłumaczenie strony. Po każdym zapisie w panelu (lib/cms-cache.ts) zbieramy
@@ -165,6 +166,18 @@ async function existingHashes(locale: Locale, hashes: string[]): Promise<Set<str
   return found
 }
 
+/** Zapisane tłumaczenia krótkich tekstów z liczbami (wzorce szablonów); ręczne pierwsze. */
+export async function knownTemplated(locale: Locale): Promise<{ source: string; text: string }[]> {
+  const rows = await db
+    .select({ source: translations.source, text: translations.text, manual: translations.manual })
+    .from(translations)
+    .where(eq(translations.locale, locale))
+  return rows
+    .filter((row) => isTemplated(row.source))
+    .sort((a, b) => Number(b.manual) - Number(a.manual))
+    .map(({ source, text }) => ({ source, text }))
+}
+
 /** Tłumaczy brakujące teksty na wszystkie języki. Bez klucza usługi tylko liczy braki. */
 export async function syncTranslations(): Promise<SyncResult> {
   const provider = getProvider()
@@ -182,11 +195,16 @@ export async function syncTranslations(): Promise<SyncResult> {
     if (!provider || missing.length === 0) continue
 
     const texts = missing.map((hash) => byHash.get(hash) as string)
+    // Wzorce dla tekstów różniących się liczbami (consistency.ts): najpierw ręczne.
+    const known = await knownTemplated(locale)
     for (const batch of batches(texts, provider.batch)) {
       const size = batch.reduce((sum, text) => sum + text.length, 0)
       if (size > budget) break
       try {
-        const out = await provider.translate(batch, locale)
+        const out = await translateConsistently(batch, locale, (list) => provider.translate(list, locale), known)
+        batch.forEach((source, index) => {
+          if (isTemplated(source)) known.push({ source, text: out[index] })
+        })
         budget -= size
         await db
           .insert(translations)

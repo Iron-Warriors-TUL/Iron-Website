@@ -5,7 +5,8 @@ import { db } from '@/lib/db'
 import { translations } from '@/lib/db/schema'
 import { TRANSLATED_LOCALES, type Locale } from '@/lib/i18n/config'
 import { sourceHash } from '@/lib/i18n/hash'
-import { collectSources, getProvider } from '@/lib/i18n/translate'
+import { collectSources, getProvider, knownTemplated } from '@/lib/i18n/translate'
+import { translateConsistently } from '@/lib/i18n/consistency'
 
 /*
  * Przegląd nowych tekstów w panelu: które polskie teksty strony nie mają jeszcze
@@ -77,14 +78,15 @@ export async function suggestTranslations(items: MissingText[]): Promise<Suggest
     const todo: string[] = []
     for (const item of items) {
       if (!item.locales.includes(locale)) continue
-      const known = suggestionCache.get(`${locale}:${sourceHash(item.source)}`)
-      if (known !== undefined) map.set(item.source, known)
+      const cached = suggestionCache.get(`${locale}:${sourceHash(item.source)}`)
+      if (cached !== undefined) map.set(item.source, cached)
       else todo.push(item.source)
     }
+    const known = todo.length > 0 ? await knownTemplated(locale) : []
     for (let i = 0; i < todo.length; i += 50) {
       const batch = todo.slice(i, i + 50)
       try {
-        const out = await provider.translate(batch, locale)
+        const out = await translateConsistently(batch, locale, (list) => provider.translate(list, locale), known)
         batch.forEach((source, index) => {
           map.set(source, out[index])
           remember(`${locale}:${sourceHash(source)}`, out[index])
