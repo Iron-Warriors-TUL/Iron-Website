@@ -92,12 +92,18 @@ export function StatGrid({ stats, className, fluid }: { stats: StatItem[]; class
     <dl
       className={cn(
         'grid grid-cols-1 gap-x-5 gap-y-8 text-center sm:grid-cols-2',
-        fluid ? 'lg:flex lg:justify-between lg:gap-x-10' : 'lg:grid-cols-4',
+        // Dwie wartości: obok siebie na środku, z równym odstępem; więcej: na całą szerokość.
+        fluid
+          ? stats.length <= 2
+            ? 'lg:flex lg:justify-center lg:gap-x-32'
+            : 'lg:flex lg:justify-between lg:gap-x-10'
+          : 'lg:grid-cols-4',
+        stats.length === 1 && 'sm:grid-cols-1',
         className,
       )}
     >
       {stats.map((stat) => (
-        <div key={stat.label} data-reveal className={cn('flex min-w-0 flex-col items-center', fluid && 'lg:flex-auto')}>
+        <div key={stat.label} data-reveal className={cn('flex min-w-0 flex-col items-center', fluid && stats.length > 2 && 'lg:flex-auto')}>
           <dt className="flex min-h-[48px] items-end text-[17px] leading-[1.35] text-[#868990] sm:text-[19px]">{stat.label}</dt>
           <dd
             className={cn(

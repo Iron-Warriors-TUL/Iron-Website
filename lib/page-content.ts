@@ -19,10 +19,8 @@ export const aboutGallery = [
 ]
 
 export const homeStats = [
-  { label: 'Członków zespołu', value: '34', unit: '' },
   { label: 'Kategoria Prototype ICE', value: '837', unit: 'km/l' },
   { label: 'Kategoria Prototype Battery Electric', value: '2267', unit: 'km/l SP95' },
-  { label: 'Bolidy', value: '3', unit: '' },
 ]
 
 export type HomeVehicleContent = {
