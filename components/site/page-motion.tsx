@@ -21,6 +21,20 @@ export function PageMotion({ children }: { children: React.ReactNode }) {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [pathname])
 
+  // Adres z kotwicą otwarty od zera (link z innej strony, odświeżenie): przeglądarka
+  // przewija, zanim treść i ekran ładowania się ułożą, więc przewijamy jeszcze raz.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    const scroll = () => document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    const frame = requestAnimationFrame(scroll)
+    window.addEventListener('load', scroll, { once: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('load', scroll)
+    }
+  }, [pathname])
+
   return (
     <div key={pathname} className="iw-page">
       {children}

@@ -74,6 +74,10 @@ const MAX_IMAGES = 24
 const MAX_STATS = 12
 const MAX_ROWS = 40
 
+/** Sekcja z podglądem oferty sponsorskiej na stronie „Zostań partnerem” (blok partnerOffer). */
+export const OFFER_SECTION_ID = 'oferta-sponsorska'
+export const OFFER_SECTION_HREF = `/zostan-partnerem#${OFFER_SECTION_ID}`
+
 export const BLOCKS: Record<BlockType, BlockDef> = {
   hero: {
     type: 'hero',
@@ -526,7 +530,7 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
       { name: 'email', label: 'Adres e-mail', type: 'text' },
       { name: 'sponsorText', label: 'Tekst przy ofercie', type: 'textarea', rows: 4 },
       { name: 'sponsorButtonLabel', label: 'Przycisk oferty — tekst', type: 'text' },
-      { name: 'sponsorHref', label: 'Przycisk oferty — link', type: 'url', hint: 'Puste = link z „Ustawień strony”.' },
+      { name: 'sponsorHref', label: 'Przycisk oferty — link', type: 'url', hint: 'Domyślnie podgląd oferty na „Zostań partnerem”. Puste = plik PDF z „Ustawień strony”.' },
       { name: 'showMap', label: 'Pokaż mapę', type: 'checkbox' },
     ],
     defaults: () => ({
@@ -539,7 +543,7 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
       email: '',
       sponsorText: '',
       sponsorButtonLabel: 'Zobacz ofertę',
-      sponsorHref: '',
+      sponsorHref: OFFER_SECTION_HREF,
       showMap: true,
     }),
   },

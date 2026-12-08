@@ -1,4 +1,5 @@
 import type { Block, BlockType, StatItem } from './blocks'
+import { OFFER_SECTION_HREF } from './blocks'
 import type { Data } from './content-registry'
 import { becomePartnerPage } from './page-content'
 
@@ -113,7 +114,7 @@ export function contactBlocks(data: Data): Block[] {
       email: text(data.email),
       sponsorText: text(data.sponsorText),
       sponsorButtonLabel: text(data.sponsorButtonLabel),
-      sponsorHref: '',
+      sponsorHref: OFFER_SECTION_HREF,
       showMap: true,
     }),
   ]

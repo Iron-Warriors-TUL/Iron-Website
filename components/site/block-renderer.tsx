@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import Link from '@/components/site/link'
 import { ArrowDown } from 'lucide-react'
-import { blockAchievements, blockBool, blockCards, blockImages, blockSpecs, blockStats, blockStr, type Block } from '@/lib/blocks'
+import { blockAchievements, blockBool, blockCards, blockImages, blockSpecs, blockStats, blockStr, OFFER_SECTION_ID, type Block } from '@/lib/blocks'
 import { getContent, getEntryKeys, getPartnerCardMap, getPeopleMap } from '@/lib/content'
 import { getPublishedPosts, getVehicles } from '@/lib/data'
 import type { Member, Partner, PartnerGroup, PartnerYear, TeamSection } from '@/lib/site-content'
@@ -565,7 +565,7 @@ async function PartnerOfferBlock({ block, priority = false }: { block: Block; pr
             )}
           </div>
           {brochurePages.length > 0 && (
-            <div data-reveal className="mt-8 flex w-full flex-col gap-6">
+            <div id={OFFER_SECTION_ID} data-reveal className="mt-8 flex w-full scroll-mt-[120px] flex-col gap-6 min-[768px]:scroll-mt-[140px] min-[1200px]:scroll-mt-[165px]">
               {brochureTitle && (
                 <h2 className="text-[29px] font-semibold uppercase text-heading md:text-[39px]">{brochureTitle}</h2>
               )}
@@ -927,6 +927,14 @@ function CtaBlock({ block }: { block: Block }) {
   )
 }
 
+const OFFER_BUTTON_CLASS =
+  'inline-flex h-[58px] w-[257px] items-center justify-center rounded-[5px] bg-primary text-[18px] font-normal text-white transition-opacity hover:opacity-90'
+
+/** Wewnętrzna podstrona (nie plik i nie adres zewnętrzny). */
+function isPageLink(href: string): boolean {
+  return href.startsWith('/') && !href.startsWith('//') && !/\.[a-z0-9]{2,5}(?:[?#]|$)/i.test(href.split('#')[0])
+}
+
 async function ContactBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
   const title = blockStr(block, 'title')
   const background = blockStr(block, 'background')
@@ -988,14 +996,17 @@ async function ContactBlock({ block, priority = false }: { block: Block; priorit
 
         {sponsorButtonLabel && offerHref && (
           <div className="mt-10 flex justify-center">
-            <a
-              href={offerHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-[58px] w-[257px] items-center justify-center rounded-[5px] bg-primary text-[18px] font-normal text-white transition-opacity hover:opacity-90"
-            >
-              {sponsorButtonLabel}
-            </a>
+            {/* Podstrona serwisu (np. oferta na „Zostań partnerem”): link w bieżącym języku.
+                Plik (PDF) albo adres zewnętrzny: nowa karta. */}
+            {isPageLink(offerHref) ? (
+              <Link href={offerHref} className={OFFER_BUTTON_CLASS}>
+                {sponsorButtonLabel}
+              </Link>
+            ) : (
+              <a href={offerHref} target="_blank" rel="noopener noreferrer" className={OFFER_BUTTON_CLASS}>
+                {sponsorButtonLabel}
+              </a>
+            )}
           </div>
         )}
       </div>
