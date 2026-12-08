@@ -1,6 +1,5 @@
 import 'server-only'
-import { revalidateTag, unstable_cache, updateTag } from 'next/cache'
-import { after } from 'next/server'
+import { unstable_cache, updateTag } from 'next/cache'
 import { PHASE_PRODUCTION_BUILD } from 'next/constants'
 
 /** Tag wszystkich danych strony publicznej pobieranych z bazy (treści, menu, bolidy, wpisy, projekty). */
@@ -53,28 +52,11 @@ export function cmsCache<A extends unknown[], R>(
   return async (...args: A): Promise<R> => reviveDates(await cached(...args))
 }
 
-/** Wywoływane w akcjach panelu po każdej zmianie danych: następne żądanie czyta już z bazy. */
+/**
+ * Wywoływane w akcjach panelu po każdej zmianie danych: następne żądanie czyta już z bazy.
+ * Nowych tekstów nie tłumaczymy tu automatycznie: panel pokazuje, ile tekstów nie ma
+ * tłumaczenia, i proponuje przegląd z sugestiami DeepL (Tłumaczenia → Nowe teksty).
+ */
 export function invalidateCmsCache() {
   updateTag(CMS_TAG)
-  scheduleTranslations()
-}
-
-/**
- * Po odesłaniu odpowiedzi tłumaczy nowe i zmienione teksty na pozostałe języki
- * (lib/i18n/translate.ts), a potem odświeża strony, żeby pokazały tłumaczenia.
- * Bez klucza usługi tłumaczeń nic nie robi.
- */
-function scheduleTranslations() {
-  if (!process.env.DEEPL_API_KEY && !process.env.AZURE_TRANSLATOR_KEY) return
-  after(async () => {
-    try {
-      const { runTranslationSync } = await import('@/lib/i18n/translate')
-      const result = await runTranslationSync()
-      if (result.error) console.error('[i18n] tłumaczenie przerwane:', result.error)
-      const translated = Object.values(result.translated).reduce((sum, n) => sum + (n ?? 0), 0)
-      if (translated > 0) revalidateTag(CMS_TAG, 'max')
-    } catch (error) {
-      console.error('[i18n] błąd tłumaczenia', error)
-    }
-  })
 }

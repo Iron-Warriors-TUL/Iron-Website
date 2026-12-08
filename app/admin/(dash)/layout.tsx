@@ -10,6 +10,8 @@ import { ThemeToggle } from '@/components/admin/theme-toggle'
 import { SidebarNav, UserTile } from '@/components/admin/sidebar-nav'
 import { isRole, ROLE_LABELS } from '@/lib/roles'
 import { FixedImage } from '@/components/site/smart-image'
+import { TranslationNotice } from '@/components/admin/translation-notice'
+import { countMissingTranslations } from '@/lib/i18n/review'
 
 export default async function DashLayout({ children }: { children: React.ReactNode }) {
   const session = await requireCmsPage()
@@ -20,6 +22,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
     .from(user)
     .where(eq(user.id, session.user.id))
     .limit(1)
+  const missingTranslations = await countMissingTranslations()
   const theme = account?.theme === 'dark' ? 'dark' : 'light'
 
   return (
@@ -34,7 +37,7 @@ export default async function DashLayout({ children }: { children: React.ReactNo
             sizes="150px"
             className="h-10 w-auto self-start"
           />
-          <SidebarNav isAdmin={role === 'admin'} />
+          <SidebarNav isAdmin={role === 'admin'} badges={{ [`${ADMIN_PATH}/tlumaczenia`]: missingTranslations }} />
           <div className="mt-auto flex flex-col gap-1 border-t border-border pt-4">
             <UserTile
               name={session.user.name}
@@ -53,7 +56,10 @@ export default async function DashLayout({ children }: { children: React.ReactNo
             <p className="text-sm text-muted-foreground">Panel administracyjny</p>
             <ThemeToggle />
           </header>
-          <main className="flex-1 p-4 md:p-8">{children}</main>
+          <main className="flex-1 p-4 md:p-8">
+            <TranslationNotice count={missingTranslations} href={`${ADMIN_PATH}/tlumaczenia/nowe`} />
+            {children}
+          </main>
         </div>
       </div>
     </AdminThemeShell>

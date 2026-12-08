@@ -8,7 +8,7 @@ import { translations } from '@/lib/db/schema'
 import { ADMIN_PATH, requireCms } from '@/lib/admin'
 import { writeAuditLog } from '@/lib/audit'
 import { invalidateCmsCache } from '@/lib/cms-cache'
-import { isLocale, DEFAULT_LOCALE } from '@/lib/i18n/config'
+import { isLocale, DEFAULT_LOCALE, TRANSLATED_LOCALES } from '@/lib/i18n/config'
 import { sourceHash } from '@/lib/i18n/server'
 import { getProvider, runTranslationSync } from '@/lib/i18n/translate'
 
@@ -65,7 +65,7 @@ export async function saveTranslation(fd: FormData) {
   back(fd, { saved: '1' })
 }
 
-/** Usuwa tłumaczenie (także ręczne): przy następnym zapisie automat przetłumaczy tekst od nowa. */
+/** Usuwa tłumaczenie (także ręczne): strona pokaże tekst polski, a tekst wróci do „Nowe teksty”. */
 export async function resetTranslation(fd: FormData) {
   const session = await requireCms()
   const locale = readLocale(fd)
@@ -100,4 +100,51 @@ export async function translateMissing(fd: FormData) {
   invalidateCmsCache()
   revalidatePath('/', 'layout')
   back(fd, result.error ? { sync: 'error' } : { sync: 'ok', done: String(translated) })
+}
+
+const REVIEW_PATH = `${PAGE_PATH}/nowe`
+
+/**
+ * Przegląd nowych tekstów: zapisuje zatwierdzone (i ewentualnie poprawione) propozycje
+ * jako tłumaczenia ręczne, więc nic ich później nie nadpisze. Pole `only` = zapis jednego
+ * tekstu; bez niego wszystkie niepominięte. Pominięte zostają bez tłumaczenia.
+ */
+export async function saveReviewed(fd: FormData) {
+  const session = await requireCms()
+  const count = Math.min(200, Number(fd.get('count')) || 0)
+  const onlyRaw = fd.get('only')
+  const only = onlyRaw === null || onlyRaw === '' ? null : Number(onlyRaw)
+
+  let saved = 0
+  for (let i = 0; i < count; i++) {
+    if (only !== null && i !== only) continue
+    if (only === null && fd.get(`skip_${i}`)) continue
+    const source = String(fd.get(`src_${i}`) ?? '')
+    if (!source || source.length > MAX_TEXT) continue
+    const hash = sourceHash(source)
+    for (const locale of TRANSLATED_LOCALES) {
+      const value = fd.get(`${locale}_${i}`)
+      if (value === null) continue
+      const text = String(value).trim()
+      if (!text || text.length > MAX_TEXT) continue
+      await db
+        .insert(translations)
+        .values({ locale, sourceHash: hash, source, text, manual: true, provider: 'manual' })
+        .onConflictDoUpdate({
+          target: [translations.locale, translations.sourceHash],
+          set: { text, manual: true, provider: 'manual', updatedAt: new Date() },
+        })
+      saved++
+    }
+  }
+  await writeAuditLog(pool, {
+    actorId: session.user.id,
+    action: 'translation.review',
+    targetType: 'translation',
+    targetId: only === null ? 'all' : `item-${only}`,
+    details: { saved },
+  })
+  invalidateCmsCache()
+  revalidatePath('/', 'layout')
+  redirect(`${REVIEW_PATH}?saved=${saved}`)
 }

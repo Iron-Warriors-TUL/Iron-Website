@@ -74,10 +74,11 @@ export default async function TranslationsPage({ searchParams }: Props) {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">Tłumaczenia</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Treści piszesz po polsku. Po każdym zapisie w panelu nowe i zmienione teksty są tłumaczone automatycznie
-          {provider ? ` (${provider.name === 'deepl' ? 'DeepL' : 'Microsoft Translator'})` : ''}. Tutaj możesz poprawić
-          tłumaczenie: poprawionego tekstu automat już nie zmieni. Puste pole lub „Przywróć automatyczne” usuwa
-          tłumaczenie, a strona pokaże wtedy tekst polski do czasu ponownego tłumaczenia.
+          Treści piszesz po polsku. Całą stronę przetłumaczyliśmy raz
+          {provider ? ` (${provider.name === 'deepl' ? 'DeepL' : 'Microsoft Translator'})` : ''} i zapisaliśmy w bazie;
+          kolejne starty serwera tłumaczą tylko teksty, które nie mają żadnego tłumaczenia. Nowe teksty z panelu nie są
+          tłumaczone same: w „Nowe teksty” dostajesz propozycje do zatwierdzenia lub poprawienia. Tutaj możesz poprawić
+          każde tłumaczenie: poprawionego nic nie nadpisze. Puste pole lub „Usuń tłumaczenie” przywraca tekst polski.
         </p>
       </div>
 
@@ -117,11 +118,19 @@ export default async function TranslationsPage({ searchParams }: Props) {
         <span className="ml-2 text-sm text-muted-foreground">
           {sources.length} tekstów · bez tłumaczenia: {missingCount}
         </span>
+        {missingCount > 0 && (
+          <Link
+            href={`${ADMIN_PATH}/tlumaczenia/nowe`}
+            className="ml-auto rounded-sm bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:opacity-90"
+          >
+            Nowe teksty: przejrzyj propozycje
+          </Link>
+        )}
         {provider && missingCount > 0 && (
-          <form action={translateMissing} className="ml-auto">
+          <form action={translateMissing}>
             {returnFields}
-            <button type="submit" className="rounded-sm bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:opacity-90">
-              Przetłumacz brakujące teraz
+            <button type="submit" className="rounded-sm border border-border px-4 py-2 text-sm font-semibold hover:border-primary">
+              Przetłumacz wszystkie brakujące bez przeglądu
             </button>
           </form>
         )}
@@ -193,7 +202,7 @@ export default async function TranslationsPage({ searchParams }: Props) {
                       formAction={resetTranslation}
                       className="rounded-sm border border-border px-3 py-1.5 text-sm hover:border-primary"
                     >
-                      Przywróć automatyczne
+                      Usuń tłumaczenie
                     </button>
                   )}
                 </div>

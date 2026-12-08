@@ -56,7 +56,7 @@ function isActive(pathname: string, link: NavLink) {
   return pathname === link.href || pathname.startsWith(`${link.href}/`)
 }
 
-export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
+export function SidebarNav({ isAdmin, badges = {} }: { isAdmin: boolean; badges?: Record<string, number> }) {
   const pathname = usePathname()
   const visible = groups
     .map((group) => ({ ...group, links: group.links.filter((link) => isAdmin || !link.adminOnly) }))
@@ -87,6 +87,14 @@ export function SidebarNav({ isAdmin }: { isAdmin: boolean }) {
               >
                 <Icon className="size-4" aria-hidden="true" />
                 {link.label}
+                {(badges[link.href] ?? 0) > 0 && (
+                  <span
+                    className="ml-auto rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:text-sky-300"
+                    title="Brakujące tłumaczenia"
+                  >
+                    {badges[link.href]}
+                  </span>
+                )}
               </Link>
             )
           })}
