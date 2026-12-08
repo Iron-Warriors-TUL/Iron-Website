@@ -22,7 +22,9 @@ export function generateStaticParams() {
   return LOCALES.map((locale) => ({ lang: locale }))
 }
 
-export const dynamicParams = false
+// Bez `dynamicParams = false`: ta opcja przechodzi na podstrony ([slug], [year]), które przy
+// buildzie nie mają listy ścieżek (generateStaticParams zwraca []), więc każda z nich dawała 404.
+// Nieznany język i tak kończy się 404 (initLocale wywołuje notFound()).
 
 const siteUrl = process.env.BETTER_AUTH_URL ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:3000'
 const siteName = 'Iron Warriors'
