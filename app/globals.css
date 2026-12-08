@@ -154,15 +154,25 @@ html {
   animation: iw-page-in 450ms ease-out both;
 }
 
-.iw-reveal-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 350ms ease-out, transform 350ms ease-out;
+/* Odsłanianie elementów data-reveal przy przewijaniu: animacja sterowana przewijaniem w CSS
+   (animation-timeline: view()), bez JavaScriptu. Wcześniej klasy dodawał skrypt, ale zmieniał
+   DOM przed hydratacją Reacta: powstawał błąd niezgodności, a React podmieniał elementy na
+   niewidoczne. Przeglądarki bez tej funkcji (np. Firefox) pokazują treść od razu, bez animacji. */
+@keyframes iw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 
-.iw-reveal-ready [data-reveal].is-visible {
-  opacity: 1;
-  transform: translateY(0);
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: iw-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -170,12 +180,8 @@ html {
     scroll-behavior: auto;
   }
 
-  .iw-page,
-  .iw-reveal-ready [data-reveal] {
+  .iw-page {
     animation: none;
-    opacity: 1;
-    transform: none;
-    transition: none;
   }
 }
 
