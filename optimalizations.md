@@ -19,7 +19,7 @@ Mierzona była strona główna przy pierwszym wejściu, z pustym cache.
 | Komputer: liczba żądań | 50 | 40 |
 | Pierwsze wygenerowanie zdjęcia 1920 px (`/_next/image`) | ok. 2,5 s (AVIF) | ok. 0,5 s (WebP) |
 | Zapytania do bazy na jedno wejście na stronę | 5–13 | 0 (dane z cache) |
-| Folder `public/images` | 56 MB | 27 MB |
+| Folder `public/images` | 56 MB | 57 MB (oryginały przywrócone, zob. niżej) |
 
 YouTube był zablokowany w środowisku pomiarowym, więc w tych liczbach nie ma zysku z odroczenia filmów.
 W realnych warunkach poprawa będzie większa, bo odtwarzacz YouTube to ok. 1–2 MB skryptów.
@@ -56,9 +56,11 @@ W realnych warunkach poprawa będzie większa, bo odtwarzacz YouTube to ok. 1–
 - **WebP zamiast AVIF.** Kodowanie AVIF jest wielokrotnie wolniejsze i na słabym serwerze wydłużało
   pierwsze wyświetlenia. Rozmiary (`deviceSizes`) kończą się na 2560 px, bo większych oryginałów nie ma.
   Zoptymalizowane obrazy są trzymane w cache 30 dni (`minimumCacheTTL`).
-- **Przekodowane zdjęcia w `public/images`.** 160 plików ma teraz maksymalnie 2560 px i jakość JPEG q82,
-  a nazwy się nie zmieniły. Rozmiar folderu spadł z 56 MB do 27 MB. Plik `20221223-115530_resize.jpg`
-  jest uszkodzony i nie był ruszany.
+- **Zdjęcia w `public/images` w oryginalnej jakości.** Wcześniej 160 plików przekodowano do JPEG q82
+  (56 MB -> 27 MB), ale optymalizator next/image i tak koduje je drugi raz do WebP, więc zdjęcia
+  były wyraźnie przekompresowane. Przywrócono oryginały (te same wymiary, jakość ok. 95). Waga stron
+  się nie zmienia, bo odwiedzający dostają warianty z `/_next/image`, a nie oryginały. Uszkodzony plik
+  `20221223-115530_resize.jpg` został naprawiony (brakujący dół uzupełniony z kopii 1024 px).
 
 ### Dane z bazy
 
