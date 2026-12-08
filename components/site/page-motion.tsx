@@ -27,10 +27,9 @@ export function PageMotion({ children }: { children: React.ReactNode }) {
     if (!root) return
 
     root.classList.add('iw-reveal-ready')
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'))
 
     if (!('IntersectionObserver' in window)) {
-      items.forEach((item) => item.classList.add('is-visible'))
+      root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((item) => item.classList.add('is-visible'))
       return () => root.classList.remove('iw-reveal-ready')
     }
 
@@ -45,12 +44,24 @@ export function PageMotion({ children }: { children: React.ReactNode }) {
       { rootMargin: '0px 0px -40px 0px', threshold: 0.05 },
     )
 
-    items.forEach((item, index) => {
-      item.style.transitionDelay = `${Math.min(index % 6, 5) * 45}ms`
-      observer.observe(item)
-    })
+    // Treść może dojść już po tym efekcie (strumieniowanie, Suspense, dane
+    // z klienta). Bez ponownego skanu takie elementy zostałyby na opacity 0.
+    const watched = new WeakSet<Element>()
+    let index = 0
+    const scan = () => {
+      root.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)').forEach((item) => {
+        if (watched.has(item)) return
+        watched.add(item)
+        item.style.transitionDelay = `${Math.min(index++ % 6, 5) * 45}ms`
+        observer.observe(item)
+      })
+    }
+    scan()
+    const mutations = new MutationObserver(scan)
+    mutations.observe(root, { childList: true, subtree: true })
 
     return () => {
+      mutations.disconnect()
       observer.disconnect()
       root.classList.remove('iw-reveal-ready')
     }
