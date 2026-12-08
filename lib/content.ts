@@ -19,6 +19,7 @@ import {
   vehicleListBlocks,
 } from '@/lib/page-blocks'
 import { isValidPageSlug } from '@/lib/page-slug'
+import { localize } from '@/lib/i18n/server'
 
 const rows = (value: unknown): unknown[][] => (Array.isArray(value) ? (value as unknown[][]) : [])
 
@@ -34,7 +35,7 @@ export async function applyPageBlocks(area: string, entryKey: string, data: Data
       const featured = rows(data.featured)
         .map((row) => String(row[0] ?? ''))
         .filter(Boolean)
-      const contents = await Promise.all(featured.map((slug) => getContent('home-vehicles', slug)))
+      const contents = await Promise.all(featured.map((slug) => getRawContent('home-vehicles', slug)))
       return {
         ...data,
         blocks: homeBlocks(
@@ -47,7 +48,7 @@ export async function applyPageBlocks(area: string, entryKey: string, data: Data
       return { ...data, blocks: contactBlocks(data) }
     case 'recruitment': {
       const keys = await getEntryKeys('recruitment-departments')
-      const departments = await Promise.all(keys.map((key) => getContent('recruitment-departments', key)))
+      const departments = await Promise.all(keys.map((key) => getRawContent('recruitment-departments', key)))
       return { ...data, blocks: recruitmentBlocks(data, departments) }
     }
     case 'become-partner':
@@ -79,10 +80,22 @@ const readStoredContent = cmsCache('site-content', async (area: string, entryKey
   return row?.data ?? null
 }, null)
 
-/** Zwraca dane wpisu. Brakujące pola uzupełniają wartości domyślne z rejestru. */
-export const getContent = cache(async (area: string, entryKey = 'main'): Promise<Data> => {
+/** Dane wpisu po polsku. Brakujące pola uzupełniają wartości domyślne z rejestru. */
+const getRawContent = cache(async (area: string, entryKey = 'main'): Promise<Data> => {
   const stored = await readStoredContent(area, entryKey)
   return applyPageBlocks(area, entryKey, { ...defaultContent(area, entryKey), ...(stored ?? {}) })
+})
+
+/**
+ * Biblioteki z nazwami własnymi (osoby, partnerzy) nie są
+ * tłumaczone: to imiona, nazwy firm, logotypy i linki.
+ */
+export const UNTRANSLATED_AREAS = new Set(['people', 'partner-catalog'])
+
+/** Zwraca dane wpisu w języku bieżącej strony (lib/i18n). */
+export const getContent = cache(async (area: string, entryKey = 'main'): Promise<Data> => {
+  const data = await getRawContent(area, entryKey)
+  return UNTRANSLATED_AREAS.has(area) ? data : localize(data)
 })
 
 /** Klucze wszystkich wpisów w obszarze — domyślne oraz dodane w CMS. */
@@ -159,7 +172,7 @@ export async function getCustomPage(slug: string): Promise<Data | null> {
   const stored = (await readStoredContent('pages', slug)) ?? {}
   if (Object.keys(stored).length === 0) return null
   const page = await applyPageBlocks('pages', slug, { ...defaultContent('pages', slug), ...stored })
-  return page.published === false ? null : page
+  return page.published === false ? null : localize(page)
 }
 
 export async function getPublishedCustomPages(): Promise<{ slug: string; data: Data }[]> {

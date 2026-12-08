@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 import { isHttpsUrl, isSafePath } from '@/lib/safe-url'
@@ -198,6 +199,7 @@ type EmbedProps = {
 
 /** Zwykły odtwarzacz osadzony w treści (z kontrolkami, ale bez dźwięku przy starcie). */
 export function YouTubeEmbed({ videoId, className }: EmbedProps) {
+  const t = useT()
   const params = new URLSearchParams({
     autoplay: '1',
     mute: '1',
@@ -214,7 +216,7 @@ export function YouTubeEmbed({ videoId, className }: EmbedProps) {
       <iframe
         className="absolute inset-0 h-full w-full border-0"
         src={`${EMBED_ORIGIN}${encodeURIComponent(videoId)}?${params.toString()}`}
-        title="Film Iron Warriors"
+        title={t('Film Iron Warriors')}
         loading="lazy"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowFullScreen

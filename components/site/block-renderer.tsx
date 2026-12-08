@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import Link from 'next/link'
+import Link from '@/components/site/link'
 import { ArrowDown } from 'lucide-react'
 import { blockAchievements, blockBool, blockCards, blockImages, blockSpecs, blockStats, blockStr, type Block } from '@/lib/blocks'
 import { getContent, getEntryKeys, getPartnerCardMap, getPeopleMap } from '@/lib/content'
@@ -14,6 +14,7 @@ import { FixedImage, FillImage } from './smart-image'
 import { MapEmbed } from './map-embed'
 import { PostCard } from './post-card'
 import { getVideoPoster } from '@/lib/video-poster'
+import { getT } from '@/lib/i18n/server'
 import { YouTubeBackdrop, YouTubeEmbed } from './youtube-video'
 
 const ASPECT: Record<string, string> = {
@@ -526,7 +527,8 @@ function FormCtaBlock({ block }: { block: Block }) {
   )
 }
 
-function PartnerOfferBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
+async function PartnerOfferBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
+  const t = await getT()
   const title = blockStr(block, 'title')
   const image = blockStr(block, 'image')
   const text = blockStr(block, 'text')
@@ -567,7 +569,7 @@ function PartnerOfferBlock({ block, priority = false }: { block: Block; priority
               {brochureTitle && (
                 <h2 className="text-[29px] font-semibold uppercase text-heading md:text-[39px]">{brochureTitle}</h2>
               )}
-              <BrochureViewer pages={brochurePages} title={brochureTitle || 'Oferta sponsorska'} />
+              <BrochureViewer pages={brochurePages} title={brochureTitle || t('Oferta sponsorska')} />
             </div>
           )}
         </Container>
@@ -668,7 +670,8 @@ function GalleryBlock({ block }: { block: Block }) {
   )
 }
 
-function CardsBlock({ block }: { block: Block }) {
+async function CardsBlock({ block }: { block: Block }) {
+  const t = await getT()
   const heading = blockStr(block, 'heading')
   const cards = blockCards(block, 'items')
   if (cards.length === 0 && !heading) return null
@@ -691,7 +694,7 @@ function CardsBlock({ block }: { block: Block }) {
               <div className="flex flex-1 flex-col gap-2 p-5">
                 {card.title && <h3 className="text-lg font-semibold text-heading">{card.title}</h3>}
                 {card.text && <p className="text-sm leading-relaxed text-muted-foreground">{card.text}</p>}
-                {card.href && <span className="mt-auto pt-2 text-sm font-semibold text-primary">Dowiedz się więcej →</span>}
+                {card.href && <span className="mt-auto pt-2 text-sm font-semibold text-primary">{t('Dowiedz się więcej →')}</span>}
               </div>
             </>
           )
@@ -778,7 +781,8 @@ function SpecsBlock({ block }: { block: Block }) {
   )
 }
 
-function AchievementsBlock({ block }: { block: Block }) {
+async function AchievementsBlock({ block }: { block: Block }) {
+  const t = await getT()
   const items = blockAchievements(block, 'items')
   if (items.length === 0) return null
   const heading = blockStr(block, 'heading')
@@ -799,7 +803,7 @@ function AchievementsBlock({ block }: { block: Block }) {
               data-reveal
               className="flex flex-col items-center justify-self-center rounded-[10px] border border-black/10 bg-white/80 px-6 py-3 text-center shadow-sm md:items-end md:justify-self-end md:text-right"
             >
-              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#868990]">Najlepszy wynik</p>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#868990]">{t('Najlepszy wynik')}</p>
               <p className="font-heading text-[32px] font-semibold leading-[1.15] text-primary md:text-[38px]">
                 <AnimatedNumber value={bestResult} />
               </p>
@@ -843,7 +847,8 @@ function ImageRowBlock({ block }: { block: Block }) {
   )
 }
 
-function FundingBarBlock({ block }: { block: Block }) {
+async function FundingBarBlock({ block }: { block: Block }) {
+  const t = await getT()
   const logos = blockImages(block, 'logos')
   const title = blockStr(block, 'title')
   const description = blockStr(block, 'description')
@@ -855,7 +860,7 @@ function FundingBarBlock({ block }: { block: Block }) {
       <article data-reveal className="flex flex-col gap-8">
         {logos.length > 0 && (
           <div
-            aria-label="Informacja o dofinansowaniu"
+            aria-label={t('Informacja o dofinansowaniu')}
             className="flex justify-center rounded-[6px] border border-[#d9d9d9] bg-white px-4 py-5 sm:px-8"
           >
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
@@ -863,7 +868,7 @@ function FundingBarBlock({ block }: { block: Block }) {
                 <FixedImage
                   key={`${src}-${index}`}
                   src={src}
-                  alt="Logotypy instytucji finansującej"
+                  alt={t('Logotypy instytucji finansującej')}
                   width={600}
                   height={150}
                   sizes="(min-width: 768px) 40vw, 90vw"
@@ -1106,6 +1111,7 @@ async function VehicleListBlock({ block, priority = false }: { block: Block; pri
 }
 
 async function PostListBlock({ block }: { block: Block }) {
+  const t = await getT()
   const heading = blockStr(block, 'heading')
   const lead = blockStr(block, 'lead')
   const limit = Number(blockStr(block, 'limit')) || undefined
@@ -1124,7 +1130,7 @@ async function PostListBlock({ block }: { block: Block }) {
         )}
         {lead && <Paragraphs text={lead} className="mt-4 max-w-3xl" />}
         {posts.length === 0 ? (
-          <p className="mt-8 text-muted-foreground">Brak wpisów.</p>
+          <p className="mt-8 text-muted-foreground">{t('Brak wpisów.')}</p>
         ) : (
           <div className={cn('mt-8 grid gap-6', columns)}>
             {posts.map((post) => (
@@ -1210,6 +1216,7 @@ async function ProjectListBlock({ block }: { block: Block }) {
 }
 
 async function TeamSeasonBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
+  const t = await getT()
   const year = blockStr(block, 'year')
   if (!year) return null
   const label = blockStr(block, 'label')
@@ -1253,7 +1260,8 @@ async function TeamSeasonBlock({ block, priority = false }: { block: Block; prio
     }
   })
 
-  const season = label.replace('Zespół ', '')
+  // Etykieta to np. „Zespół 2024-2025” (po przetłumaczeniu „Team 2024-2025”): pokazujemy sam sezon.
+  const season = /\d{4}(?:\s*[-–/]\s*\d{4})?/.exec(label)?.[0] ?? label
   const SeasonTag = seasonTag as 'h1' | 'h2'
 
   return (
@@ -1263,7 +1271,7 @@ async function TeamSeasonBlock({ block, priority = false }: { block: Block; prio
         <div className="absolute inset-0 -z-10" style={{ backgroundColor: overlay }} />
         <div className="mx-auto w-full max-w-[1210px] px-4 pb-[50px] pt-[50px] text-center md:pt-[70px]">
           <h1 data-reveal className="text-[42px] font-semibold uppercase leading-[1.2] text-heading md:text-[59px]">
-            Zespół
+            {t('Zespół')}
           </h1>
           <SeasonTag data-reveal className="mt-3 text-[29px] font-extralight leading-[1.2] text-heading md:text-[39px]">
             {season}
@@ -1298,6 +1306,7 @@ async function TeamSeasonBlock({ block, priority = false }: { block: Block; prio
 }
 
 async function PartnerSeasonBlock({ block, priority = false }: { block: Block; priority?: boolean }) {
+  const t = await getT()
   const year = blockStr(block, 'year')
   if (!year) return null
   const background = blockStr(block, 'background')
@@ -1362,7 +1371,7 @@ async function PartnerSeasonBlock({ block, priority = false }: { block: Block; p
         <div className="absolute inset-0 -z-10" style={{ backgroundColor: data.overlay }} />
 
         <div className="mx-auto w-full max-w-[1140px] px-[30px] pb-[70px] pt-[70px] max-[767px]:px-4">
-          <h1 data-reveal className={headingClass}>Partnerzy</h1>
+          <h1 data-reveal className={headingClass}>{t('Partnerzy')}</h1>
           <h2 data-reveal className={cn(headingClass, 'mt-5')}>{data.year}</h2>
 
           {data.sections.map((section, sectionIndex) => (

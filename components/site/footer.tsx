@@ -1,6 +1,7 @@
-import Link from 'next/link'
+import Link from '@/components/site/link'
 import type { SVGProps } from 'react'
 import { getContent } from '@/lib/content'
+import { getT } from '@/lib/i18n/server'
 import { FixedImage } from './smart-image'
 
 type IconProps = SVGProps<SVGSVGElement>
@@ -48,7 +49,7 @@ const icons: Record<string, (props: IconProps) => React.ReactElement> = {
 }
 
 export async function Footer() {
-  const content = await getContent('footer')
+  const [content, t] = await Promise.all([getContent('footer'), getT()])
   const socials = (Array.isArray(content.socials) ? (content.socials as unknown[][]) : []).map((row) => ({
     label: String(row[0] ?? ''),
     href: String(row[1] ?? ''),
@@ -61,7 +62,7 @@ export async function Footer() {
       <div className="mx-auto w-full max-w-[1140px] px-4 pb-[15px] pt-10 md:pt-12">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-3 md:gap-8">
           <div className="flex justify-center">
-            <Link href="/" aria-label="Iron Warriors – strona główna">
+            <Link href="/" aria-label={t('Iron Warriors – strona główna')}>
               <FixedImage
                 src={String(content.logo ?? '')}
                 alt="Iron Warriors"
@@ -74,7 +75,7 @@ export async function Footer() {
           </div>
 
           <div className="flex flex-col items-center gap-4">
-            <h2 className="text-xs font-semibold text-white">SOCIAL MEDIA</h2>
+            <h2 className="text-xs font-semibold text-white">{t('SOCIAL MEDIA')}</h2>
             <ul className="flex flex-wrap justify-center gap-6">
               {socials.map(({ label, href, Icon }) => (
                 <li key={label}>
@@ -93,7 +94,7 @@ export async function Footer() {
           </div>
 
           <div className="flex flex-col items-center gap-2 text-center">
-            <h2 className="text-xs font-semibold text-white">ADRES</h2>
+            <h2 className="text-xs font-semibold text-white">{t('ADRES')}</h2>
             <address className="text-[15px] not-italic leading-relaxed text-white">
               {address.map((line, index) => (
                 <span key={`${line}-${index}`}>

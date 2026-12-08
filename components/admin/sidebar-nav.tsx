@@ -7,6 +7,7 @@ import {
   FileText,
   FolderKanban,
   Handshake,
+  Languages,
   LayoutDashboard,
   Menu,
   PencilLine,
@@ -29,6 +30,7 @@ const groups: { title?: string; links: NavLink[] }[] = [
       { href: `${ADMIN_PATH}/tresc`, label: 'Teksty i zdjęcia', icon: PencilLine },
       { href: `${ADMIN_PATH}/partnerzy`, label: 'Partnerzy', icon: Handshake },
       { href: `${ADMIN_PATH}/tresc/people/main`, label: 'Osoby', icon: Users },
+      { href: `${ADMIN_PATH}/tlumaczenia`, label: 'Tłumaczenia', icon: Languages },
     ],
   },
   {

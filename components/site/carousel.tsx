@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useCallback, useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Expand } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -39,6 +40,7 @@ export function Carousel({
   priority = false,
   zoomable = true,
 }: CarouselProps) {
+  const t = useT()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [zoomed, setZoomed] = useState<number | null>(null)
@@ -133,7 +135,7 @@ export function Carousel({
             <button
               type="button"
               onClick={() => goTo(index - 1)}
-              aria-label="Poprzednie zdjęcie"
+              aria-label={t('Poprzednie zdjęcie')}
               className="absolute left-2.5 top-1/2 z-20 flex size-[25px] -translate-y-1/2 items-center justify-center text-[#ededed]/90 drop-shadow transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             >
               <ChevronLeft className="size-[25px]" strokeWidth={2.25} aria-hidden="true" />
@@ -141,7 +143,7 @@ export function Carousel({
             <button
               type="button"
               onClick={() => goTo(index + 1)}
-              aria-label="Następne zdjęcie"
+              aria-label={t('Następne zdjęcie')}
               className="absolute right-2.5 top-1/2 z-20 flex size-[25px] -translate-y-1/2 items-center justify-center text-[#ededed]/90 drop-shadow transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             >
               <ChevronRight className="size-[25px]" strokeWidth={2.25} aria-hidden="true" />

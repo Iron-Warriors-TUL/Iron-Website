@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -14,6 +15,7 @@ const ACTIVE_OFFSET = 200
  * a klik przewija do pierwszego projektu z danego roku.
  */
 export function ProjectTimeline({ years }: { years: TimelineYear[] }) {
+  const t = useT()
   const [active, setActive] = useState(years[0]?.id ?? '')
   const listRef = useRef<HTMLOListElement>(null)
 
@@ -58,7 +60,7 @@ export function ProjectTimeline({ years }: { years: TimelineYear[] }) {
 
   return (
     <nav
-      aria-label="Lata realizacji projektów"
+      aria-label={t('Lata realizacji projektów')}
       className="sticky top-[100px] z-20 -mx-[10px] mb-6 border-b border-[#e3e5e8] bg-white/95 backdrop-blur-sm lg:top-[130px] lg:mx-0 lg:mb-0 lg:self-start lg:border-0 lg:bg-transparent lg:backdrop-blur-none"
     >
       <ol

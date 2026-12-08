@@ -1,4 +1,4 @@
-import { boolean, integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import { boolean, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 import type { Block } from '@/lib/blocks'
 
 export const user = pgTable('user', {
@@ -111,3 +111,18 @@ export type NavItem = typeof navItems.$inferSelect
 export type Post = typeof posts.$inferSelect
 export type Vehicle = typeof vehicles.$inferSelect
 export type Project = typeof projects.$inferSelect
+
+/** Tłumaczenia strony publicznej (db/014_translations.sql, lib/i18n). */
+export const translations = pgTable(
+  'translations',
+  {
+    locale: text('locale').notNull(),
+    sourceHash: text('source_hash').notNull(),
+    source: text('source').notNull(),
+    text: text('text').notNull(),
+    manual: boolean('manual').notNull().default(false),
+    provider: text('provider'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.locale, table.sourceHash] })],
+)

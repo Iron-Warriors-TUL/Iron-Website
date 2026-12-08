@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useEffect, useRef } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { FillImage } from './smart-image'
@@ -21,6 +22,7 @@ const controlClass =
  * zamyka podgląd.
  */
 export function Lightbox({ images, alt, index, onIndexChange }: LightboxProps) {
+  const t = useT()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const open = index !== null
   const count = images.length
@@ -73,16 +75,16 @@ export function Lightbox({ images, alt, index, onIndexChange }: LightboxProps) {
             />
           </div>
 
-          <button type="button" onClick={() => onIndexChange(null)} aria-label="Zamknij podgląd" className={`${controlClass} absolute right-3 top-3`}>
+          <button type="button" onClick={() => onIndexChange(null)} aria-label={t('Zamknij podgląd')} className={`${controlClass} absolute right-3 top-3`}>
             <X className="size-6" aria-hidden="true" />
           </button>
 
           {count > 1 && (
             <>
-              <button type="button" onClick={() => go(-1)} aria-label="Poprzednie zdjęcie" className={`${controlClass} absolute left-3 top-1/2 -translate-y-1/2`}>
+              <button type="button" onClick={() => go(-1)} aria-label={t('Poprzednie zdjęcie')} className={`${controlClass} absolute left-3 top-1/2 -translate-y-1/2`}>
                 <ChevronLeft className="size-7" aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => go(1)} aria-label="Następne zdjęcie" className={`${controlClass} absolute right-3 top-1/2 -translate-y-1/2`}>
+              <button type="button" onClick={() => go(1)} aria-label={t('Następne zdjęcie')} className={`${controlClass} absolute right-3 top-1/2 -translate-y-1/2`}>
                 <ChevronRight className="size-7" aria-hidden="true" />
               </button>
               <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 text-sm">

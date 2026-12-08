@@ -16,7 +16,7 @@
  * Style: bez 'unsafe-inline' dla elementów <style>; jedyny styl inline ma hash.
  */
 
-/** Jedyny element <style> strony publicznej (`<noscript>` w app/(site)/layout.tsx). */
+/** Jedyny element <style> strony publicznej (`<noscript>` w app/[lang]/layout.tsx). */
 export const NOSCRIPT_STYLE = '.iw-splash{display:none}'
 /** SHA-256 z NOSCRIPT_STYLE (sprawdzane w tests/csp.test.ts). */
 export const NOSCRIPT_STYLE_HASH = 'sha256-jWYeMic0N63bfokRoNW69adPrTIq0XUTu/Lz3KRqFcY='

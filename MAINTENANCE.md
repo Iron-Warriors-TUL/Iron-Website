@@ -165,3 +165,20 @@ Na stronie logowania pojawi się przycisk „Zaloguj kontem Microsoft”. Rola w
 z claimu `roles` przy każdym logowaniu; konto bez roli lub spoza domeny `ironwarriors.eu` nie
 wejdzie. Istniejące konto z tym samym adresem e-mail zostanie połączone z kontem Microsoft.
 Logowanie hasłem działa dalej (konto awaryjne administratora).
+
+## Wersje językowe (PL, EN, DE)
+
+Strona ma wersje `/` (polska), `/en/…` i `/de/…` z przełącznikiem w menu. Treści pisze się
+tylko po polsku. Po każdym zapisie w panelu nowe i zmienione teksty są tłumaczone
+automatycznie i zapisywane w tabeli `translations`; strona czyta je z bazy.
+
+- Klucz usługi tłumaczeń w `.env`: `DEEPL_API_KEY` (DeepL, darmowy plan ma limit
+  znaków na miesiąc) albo `AZURE_TRANSLATOR_KEY` + `AZURE_TRANSLATOR_REGION`. Bez klucza
+  tłumaczenia wpisuje się ręcznie.
+- Panel → **Tłumaczenia**: lista wszystkich tekstów, poprawki ręczne (automat ich nie
+  nadpisze), „Przywróć automatyczne” i „Przetłumacz brakujące teraz”.
+- Brak tłumaczenia = na stronie widać tekst polski.
+- Nie są tłumaczone: imiona i nazwiska (Osoby), nazwy partnerów, adresy, linki i pliki.
+- Wyłączenie języka: usuń go z `LOCALES` w `lib/i18n/config.ts` i z wyrażeń w
+  `rewrites()` w `next.config.mjs` (lista `en|de`).
+- Nowy stały napis w komponencie strony: dopisz go do `UI_TEXTS` w `lib/i18n/ui.ts`.

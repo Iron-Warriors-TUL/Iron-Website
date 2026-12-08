@@ -1,11 +1,14 @@
 'use client'
 
+import { useT } from '@/components/site/i18n-provider'
 import { useState, type MouseEvent } from 'react'
-import Link from 'next/link'
+import Link from '@/components/site/link'
 import { usePathname } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { NavNode } from '@/lib/data'
+import { splitLocale } from '@/lib/i18n/config'
+import { LanguageSwitcher } from './language-switcher'
 
 const normalize = (value: string) => value.replace(/\/+$/, '') || '/'
 
@@ -17,7 +20,9 @@ function isActive(pathname: string, href: string) {
 }
 
 export function DesktopNav({ nav }: { nav: NavNode[] }) {
-  const pathname = usePathname()
+  const t = useT()
+  // Linki w menu są bez prefiksu języka (dodaje go Link), więc porównujemy ścieżki bez niego.
+  const { path: pathname } = splitLocale(usePathname() || '/')
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   const onLinkClick = (href: string) => (event: MouseEvent<HTMLAnchorElement>) => {
@@ -29,7 +34,7 @@ export function DesktopNav({ nav }: { nav: NavNode[] }) {
   }
 
   return (
-    <nav aria-label="Główna nawigacja" className="hidden h-full w-full min-[1100px]:flex">
+    <nav aria-label={t('Główna nawigacja')} className="hidden h-full w-full min-[1100px]:flex">
       <ul className="flex w-full flex-nowrap items-center justify-end">
         {nav.map((item, index) => {
           const active = isActive(pathname, item.href)
@@ -87,6 +92,9 @@ export function DesktopNav({ nav }: { nav: NavNode[] }) {
             </li>
           )
         })}
+        <li className="ml-[6px] shrink-0 min-[1440px]:ml-[12px]">
+          <LanguageSwitcher />
+        </li>
       </ul>
     </nav>
   )
