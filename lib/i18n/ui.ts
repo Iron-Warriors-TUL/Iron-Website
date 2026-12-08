@@ -11,6 +11,7 @@ export const UI_TEXTS = [
   'Otwórz menu',
   'Zamknij menu',
   'Wybór języka',
+  'Zmień język',
   'Wróć na górę strony',
   'Wczytywanie strony…',
   'SOCIAL MEDIA',

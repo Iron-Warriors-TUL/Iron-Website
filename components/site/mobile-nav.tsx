@@ -25,7 +25,8 @@ export function MobileNav({ nav }: { nav: NavNode[] }) {
   }
 
   return (
-    <div className="min-[1100px]:hidden">
+    <div className="flex items-center gap-1 min-[1100px]:hidden">
+      <LanguageSwitcher />
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -42,7 +43,6 @@ export function MobileNav({ nav }: { nav: NavNode[] }) {
           aria-label={t('Menu mobilne')}
           className="absolute inset-x-0 top-full z-[100] max-h-[calc(100dvh-5rem)] overflow-y-auto border-b-4 border-primary bg-header px-4 pb-6"
         >
-          <LanguageSwitcher className="justify-center border-b border-white/20 py-3" />
           <ul className="flex flex-col">
             {nav.map((item) => (
               <li key={item.id} className="border-b border-white/20">
