@@ -51,12 +51,12 @@ export default async function VehicleEditor({ params }: { params: Promise<{ id: 
             <input id="sortOrder" name="sortOrder" type="number" defaultValue={v?.sortOrder ?? 0} className={inputClass} />
           </Field>
         </div>
-        <Field label="Najlepszy wynik" htmlFor="bestResult">
-          <input id="bestResult" name="bestResult" defaultValue={v?.bestResult ?? ''} maxLength={200} className={inputClass} />
-        </Field>
         <ImageField name="imageUrl" label="Zdjęcie" defaultValue={v?.imageUrl} />
         <Checkbox name="featured" label="Pokaż na stronie głównej" defaultChecked={v?.featured} />
         <section className="rounded-md border border-border bg-card p-4">
+          <p className="mb-3 text-sm text-muted-foreground">
+            Najlepszy wynik ustawiasz w bloku „Osiągnięcia” (pole „Najlepszy wynik”). Pokazuje się w jednej linii z nagłówkiem.
+          </p>
           <BlockEditor initial={initialBlocks} />
         </section>
       </AdminForm>

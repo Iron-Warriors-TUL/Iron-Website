@@ -310,6 +310,10 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
     const blocks = parseBlocks(s(fd, 'blocks'))
     const textBlock = blocks.find((block) => block.type === 'text' && typeof block.text === 'string')
     const quoteBlock = blocks.find((block) => block.type === 'quote' && typeof block.text === 'string')
+    // Najlepszy wynik edytuje się w bloku „Osiągnięcia” (pole bestResult). Kolumnę w bazie
+    // uzupełniamy z bloku, jak opis i cel, żeby nie było drugiego pola, które nic nie zmienia.
+    const achievementsBlock = blocks.find((block) => block.type === 'achievements' && typeof block.bestResult === 'string')
+    const bestResult = typeof achievementsBlock?.bestResult === 'string' ? achievementsBlock.bestResult.trim().slice(0, 200) : ''
     const data = {
       ...vehicleSchema.parse({
         slug: s(fd, 'slug'),
@@ -318,7 +322,7 @@ export async function saveVehicle(_: FormState, fd: FormData): Promise<FormState
         imageUrl: s(fd, 'imageUrl'),
         description: s(fd, 'description'),
         goal: s(fd, 'goal'),
-        bestResult: s(fd, 'bestResult'),
+        bestResult,
         featured: bool(fd, 'featured'),
         sortOrder: s(fd, 'sortOrder') || '0',
       }),
