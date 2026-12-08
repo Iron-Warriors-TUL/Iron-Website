@@ -56,7 +56,7 @@ const introOld =
 
 const hero = '/images/Shell-Eco-Marathon.jpg'
 const driversBg = '/images/eco-arrow-3-2-scaled.jpg'
-const mechBg = '/images/20221223-115530_resize.jpg'
+const mechBg = '/images/dzial-mechaniczny-tlo.jpg'
 const elecBg = '/images/20221006-211817_resize.jpg'
 const marketingBg = '/images/20230522-170809_resize_2.jpg'
 const itBg = '/images/eco-arrow-2-electric-5.jpg'

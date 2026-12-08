@@ -60,7 +60,8 @@ W realnych warunkach poprawa będzie większa, bo odtwarzacz YouTube to ok. 1–
   (56 MB -> 27 MB), ale optymalizator next/image i tak koduje je drugi raz do WebP, więc zdjęcia
   były wyraźnie przekompresowane. Przywrócono oryginały (te same wymiary, jakość ok. 95). Waga stron
   się nie zmienia, bo odwiedzający dostają warianty z `/_next/image`, a nie oryginały. Uszkodzony plik
-  `20221223-115530_resize.jpg` został naprawiony (brakujący dół uzupełniony z kopii 1024 px).
+  `20221223-115530_resize.jpg` został naprawiony (brakujący dół uzupełniony z kopii 1024 px)
+  i ma nową nazwę `dzial-mechaniczny-tlo.jpg`, żeby cache optymalizatora nie podawał starej wersji.
 
 ### Dane z bazy
 
