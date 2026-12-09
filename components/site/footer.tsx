@@ -58,7 +58,7 @@ export async function Footer() {
   const address = String(content.address ?? '').split('\n')
 
   return (
-    <footer className="bg-footer font-heading text-white">
+    <footer className="border-t-4 border-primary bg-footer font-heading text-white">
       <div className="mx-auto w-full max-w-[1140px] px-4 pb-[15px] pt-10 md:pt-12">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-3 md:gap-8">
           <div className="flex justify-center">
