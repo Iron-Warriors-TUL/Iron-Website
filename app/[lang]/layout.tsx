@@ -74,7 +74,7 @@ export default async function SiteLayout({ children, params }: LayoutProps) {
   const dictionary = await getUiDictionary(locale)
 
   return (
-    <html lang={locale} className={exo.variable}>
+    <html lang={locale} className={`site ${exo.variable}`}>
       <body className="antialiased">
         <I18nProvider locale={locale} dictionary={dictionary}>
           <SplashScreen />

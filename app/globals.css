@@ -124,6 +124,32 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Pasek przewijania strony publicznej w barwach strony: ciemny tor, pomarańczowy uchwyt. */
+html.site::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+html.site::-webkit-scrollbar-track {
+  background: var(--color-header);
+}
+
+html.site::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border: 3px solid var(--color-header);
+  border-radius: 9999px;
+}
+
+html.site::-webkit-scrollbar-thumb:hover {
+  background: #ff8a3d;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html.site {
+    scrollbar-color: var(--color-primary) var(--color-header);
+  }
+}
+
 .site-header .header-logo {
   max-height: 80px;
   transition: max-height 0.5s ease-in-out;
