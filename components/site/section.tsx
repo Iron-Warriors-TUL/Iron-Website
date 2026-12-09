@@ -47,7 +47,7 @@ export async function JoinCta() {
   const cta = await getContent('cta')
   const text = (name: string) => String(cta[name] ?? '')
   return (
-    <section className="relative isolate flex min-h-[max(467px,calc(100svh-100px-var(--footer-h,0px)))] md:min-h-[max(340px,calc(100svh-100px-var(--footer-h,0px)))] items-center justify-center overflow-hidden">
+    <section className="relative isolate flex min-h-[467px] md:min-h-[max(340px,calc(100svh-96px-var(--footer-h,0px)))] items-center justify-center overflow-hidden">
       <YouTubeBackdrop
         videoId={text('videoId')}
         start={Number(cta.start) || 0}
