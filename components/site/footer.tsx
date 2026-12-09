@@ -3,6 +3,7 @@ import type { SVGProps } from 'react'
 import { getContent } from '@/lib/content'
 import { getT } from '@/lib/i18n/server'
 import { FixedImage } from './smart-image'
+import { FooterHeightVar } from './footer-height'
 
 type IconProps = SVGProps<SVGSVGElement>
 
@@ -59,6 +60,7 @@ export async function Footer() {
 
   return (
     <footer className="border-t-4 border-primary bg-footer font-heading text-white">
+      <FooterHeightVar />
       <div className="mx-auto w-full max-w-[1140px] px-4 pb-[15px] pt-10 md:pt-12">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-3 md:gap-8">
           <div className="flex justify-center">
