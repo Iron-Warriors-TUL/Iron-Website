@@ -227,7 +227,15 @@ function HeroBlock({ block, priority = false }: { block: Block; priority?: boole
   const light = overlay === 'light'
 
   return (
-    <section className="relative isolate flex min-h-[420px] items-center overflow-hidden bg-header">
+    <section
+      className={cn(
+        'relative isolate flex min-h-[420px] items-center overflow-hidden bg-header',
+        // Hero z filmem (strona główna) wypełnia ekran pod stałym navbarem
+        // i kończy się taką samą pomarańczową linią jak navbar.
+        videoId &&
+          'min-h-[max(420px,calc(100svh-100px))] border-b-4 border-primary min-[768px]:min-h-[max(420px,calc(100svh-118px))] min-[1200px]:min-h-[max(420px,calc(100svh-142px))]',
+      )}
+    >
       {videoId ? (
         <YouTubeBackdrop
           videoId={videoId}
