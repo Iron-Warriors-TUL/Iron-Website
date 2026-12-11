@@ -13,6 +13,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs",
+    "translations:import": "node scripts/import-translations.mjs",
+    "translations:export": "node scripts/export-translations.mjs",
     "db:up": "docker start iw-postgres",
     "user:create": "node scripts/create-account.mjs",
     "user:ensure-admin": "node scripts/create-account.mjs --from-env"

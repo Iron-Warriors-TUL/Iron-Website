@@ -182,3 +182,28 @@ automatycznie i zapisywane w tabeli `translations`; strona czyta je z bazy.
 - Wyłączenie języka: usuń go z `LOCALES` w `lib/i18n/config.ts` i z wyrażeń w
   `rewrites()` w `next.config.mjs` (lista `en|de`).
 - Nowy stały napis w komponencie strony: dopisz go do `UI_TEXTS` w `lib/i18n/ui.ts`.
+
+### Tłumaczenia w repozytorium (`db/translations.json`)
+
+Gotowe tłumaczenia trzymamy też w repozytorium, żeby każda nowa baza (lokalna, testowa,
+na serwerze) miała je od razu, bez klucza DeepL i bez ponownego płacenia za te same teksty.
+
+- Przy każdym starcie kontenera `scripts/import-translations.mjs` wczytuje plik do bazy.
+  Dodaje brakujące tłumaczenia, a automatyczne w bazie zastępuje tylko ręcznymi z pliku.
+  Poprawek zrobionych w panelu danej bazy nie nadpisuje.
+- DeepL/Azure tłumaczy przy starcie już tylko teksty, których nie ma ani w bazie, ani w pliku.
+- Po dodaniu lub poprawieniu tłumaczeń (panel, DeepL) zapisz je do pliku i zrób commit:
+
+  ```sh
+  # z komputera z Node (baza z .env / .env.local, np. lokalny Docker na porcie 55432)
+  pnpm translations:export
+
+  # albo na serwerze, gdzie jest tylko Docker (sh/bash)
+  docker compose exec -T app node scripts/export-translations.mjs - > db/translations.json
+  ```
+
+  Na Windowsie używaj `pnpm translations:export`, a nie przekierowania `>` w PowerShell 5.1
+  (zapisuje plik w UTF-16).
+
+  Plik jest posortowany, więc `git diff` pokazuje tylko nowe i zmienione teksty.
+  Tłumaczenia, które są w pliku, a których nie ma w danej bazie, zostają w pliku.

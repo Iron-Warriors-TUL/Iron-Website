@@ -61,5 +61,6 @@ RUN mkdir -p public/uploads .next/cache .next/server/route-cache \
 USER node
 EXPOSE 3000
 
-# Migracje i seed muszą poprzedzić start. Bootstrap admina jest idempotentny.
-CMD ["sh", "-c", "node scripts/migrate.mjs && node scripts/seed-if-empty.mjs && node scripts/create-account.mjs --from-env && node node_modules/next/dist/bin/next start"]
+# Migracje, seed i tłumaczenia z repozytorium (db/translations.json) muszą poprzedzić start.
+# Bootstrap admina i import tłumaczeń są idempotentne.
+CMD ["sh", "-c", "node scripts/migrate.mjs && node scripts/seed-if-empty.mjs && node scripts/import-translations.mjs && node scripts/create-account.mjs --from-env && node node_modules/next/dist/bin/next start"]
