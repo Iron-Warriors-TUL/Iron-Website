@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --import tsx --test tests/*.test.ts",
-    "db:migrate": "node scripts/migrate.mjs",
+    "db:migrate": "node scripts/migrate.mjs && node scripts/import-translations.mjs",
     "db:seed": "node scripts/seed.mjs",
     "translations:import": "node scripts/import-translations.mjs",
     "translations:export": "node scripts/export-translations.mjs",

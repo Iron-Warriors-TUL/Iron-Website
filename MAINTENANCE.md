@@ -188,7 +188,7 @@ automatycznie i zapisywane w tabeli `translations`; strona czyta je z bazy.
 Gotowe tłumaczenia trzymamy też w repozytorium, żeby każda nowa baza (lokalna, testowa,
 na serwerze) miała je od razu, bez klucza DeepL i bez ponownego płacenia za te same teksty.
 
-- Przy każdym starcie kontenera `scripts/import-translations.mjs` wczytuje plik do bazy.
+- Przy każdym starcie kontenera i przy `pnpm db:migrate` `scripts/import-translations.mjs` wczytuje plik do bazy.
   Dodaje brakujące tłumaczenia, a automatyczne w bazie zastępuje tylko ręcznymi z pliku.
   Poprawek zrobionych w panelu danej bazy nie nadpisuje.
 - DeepL/Azure tłumaczy przy starcie już tylko teksty, których nie ma ani w bazie, ani w pliku.
