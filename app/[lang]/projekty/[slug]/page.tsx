@@ -84,7 +84,7 @@ export default async function ProjectCategoryPage({ params }: Props) {
                 const stored = parseBlocks(project.blocks)
                 const blocks = stored.length > 0 ? stored : projectBlocks(project)
                 return (
-                  <div key={project.id} id={anchorByIndex.get(index)} className="scroll-mt-[170px] lg:scroll-mt-[130px]">
+                  <div key={project.id} id={anchorByIndex.get(index)} className="scroll-mt-[184px] lg:scroll-mt-[130px]">
                     {index > 0 && <div className="my-[15px] h-[1.5px] w-full bg-[#999999]" />}
                     <BlockRenderer blocks={blocks} priority={false} />
                   </div>
